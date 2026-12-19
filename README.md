@@ -1,6 +1,6 @@
 # Godbox
 
-A small god game in browser. You are a god of little round creatures called glims, they live on their own: eat, build huts, pray, fight and die. You talk to them from the sky, bless them, hit them with lightning ili send rain, and they decide by themselves if they will listen or not.
+A small god game in browser. You are a god of little round creatures called glims, they live on their own: eat, build huts, pray, fight and die. You talk to them from the sky, bless them, hit them with lightning or send rain, and they decide by themselves if they will listen or not.
 
 Everything is in one file `Godbox.html`.
 
@@ -15,7 +15,7 @@ Open `Godbox.html` in Firefox or Chrome. thats it, no install.
 - Same PC - 2-4 people on one computer taking turns, you can add AI rivals too.
 - Online or LAN - everyone on their own PC. Find random opponents or play with friends using a code.
 
-In multiplayer you pick how many players, how many AI rivals and teams (everyone alone, all of you vs AI ili 2v2). Max 4 tribes.
+In multiplayer you pick how many players, how many AI rivals and teams (everyone alone, all of you vs AI or 2v2). Max 4 tribes.
 
 ## How to play
 
