@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Godbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a mischievous little god-game, warm, funny and a bit unhinged
+   IDEA: a living terrarium on a soil-brown tray, with the god's console carved beneath it
+   COLOUR and TYPE: soil #2b2119, moss #6b9b45, lightning #8fe3ff, blessing gold; Atkinson Hyperlegible Next throughout */
+:root{color-scheme:dark;--bg:#2b2119;--panel:#3a2d22;--panel2:#46372a;--ink:#f4ead9;--dim:#c9b79c;--line:#5a4836;--moss:#6b9b45;--bolt:#8fe3ff;--blood:#ee6a5a;--gold:#f1c862}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button{font:700 15px "Atkinson Hyperlegible Next",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bolt);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default;filter:none}
+h2{font:600 22px/1.1 "Atkinson Hyperlegible Next",sans-serif;margin:0 0 4px}
+h3{font:700 14px "Atkinson Hyperlegible Next",sans-serif;color:var(--dim);margin:14px 0 6px}
+.dim{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ghost{background:transparent}
+.go{background:var(--moss);border-color:var(--moss);color:#14210c}
+.hint{color:var(--dim);font-size:14px;margin:0}
+.lob{max-width:640px;margin:6vh auto 0}.slot{background:#271e16;border-radius:12px;padding:10px 12px;margin:10px 0}
+.gn{font-weight:700;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.gn .dim{font-weight:400}
+textarea{font:13px/1.35 ui-monospace,monospace;width:100%;border-radius:12px;border:1px solid var(--line);background:#271e16;color:var(--ink);padding:8px 10px;resize:vertical;word-break:break-all;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#menu,#lan{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 0,#4a3a28,var(--bg) 70%);overflow-y:auto;padding:28px max(3vw,14px) 40px}
+.mtitle{font:600 clamp(48px,9vw,76px)/1 "Atkinson Hyperlegible Next",sans-serif;margin:0;text-align:center}
+.msub{color:var(--dim);margin:6px auto 22px;text-align:center;max-width:560px}
+.modes{display:grid;gap:14px;max-width:1100px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.mode p{margin:0}
+.mode h3{margin:4px 0 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 84px}
+.mode .art{height:64px;border-radius:12px;background:#1c1510;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--dim)}
+.art i{width:18px;height:16px;border-radius:50%;display:inline-block}
+#cont{display:block;margin:0 auto 18px;max-width:1100px;width:100%}
+.namebox{max-width:520px;margin:0 auto 18px;display:grid;gap:6px}.namebox label{font-weight:700;color:var(--dim);font-size:14px}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+</style>
+<section id="menu">
+  <h1 class="mtitle">Godbox</h1>
+  <p class="msub">A terrarium of little souls with brains of their own. Feed them, scare them, write their laws. Their faith is your power.</p>
+  <div class="namebox"><label for="tname">Your tribe</label><div class="nrow"><input id="tname" maxlength="18" placeholder="Name your tribe" autocomplete="off"><button id="tnameR" type="button" class="ghost">Random</button></div></div>
+  <button id="cont" class="go" hidden>Continue your last world</button>
+  <p class="msub" style="margin-top:-6px"><button id="menuSnd" class="ghost" type="button">Music and sound: on</button></p>
+  <div class="modes">
+    <div class="mode">
+      <div class="art"><i style="background:hsl(30,60%,55%)"></i><i style="background:hsl(140,60%,50%)"></i><i style="background:hsl(260,60%,62%)"></i>one tribe</div>
+      <h2>Singleplayer</h2>
+      <p class="dim">Just you and your people. No rivals, only weather, wolves and their own nature.</p>
+      <h3>World</h3>
+      <div class="opts" id="spOpts"><button data-s="small">Small</button><button data-s="medium">Medium</button><button data-s="large">Large</button></div>
+    </div>
+    <div class="mode">
+      <div class="art"><i style="background:hsl(16,70%,55%)"></i>vs<i style="background:hsl(105,60%,50%)"></i><i style="background:hsl(280,60%,60%)"></i></div>
+      <h2>With AI</h2>
+      <p class="dim">Rival tribes led by computer gods who bless, smite and preach against you.</p>
+      <h3>World</h3>
+      <div class="opts" id="aiSize"><button data-v="small">Small</button><button data-v="medium" class="on">Medium</button><button data-v="large">Large</button></div>
+      <h3>AI rivals</h3>
+      <div class="opts" id="aiN"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></div>
+      <h3>AI god</h3>
+      <div class="opts" id="aiLvl"><button data-v="dumb">Dumb</button><button data-v="smart" class="on">Smart</button><button data-v="wise">Wise</button></div>
+      <h3>AI personality</h3>
+      <div class="opts" id="aiPers"><button data-v="week" class="on" id="persWeek">This week</button><button data-v="random">Random</button><button data-v="vengeful">Vengeful</button><button data-v="merciful">Merciful</button><button data-v="trickster">Trickster</button></div>
+      <p class="hint" id="aiNote"></p>
+      <button id="aiGo" class="go">Start</button>
+    </div>
+    <div class="mode">
+      <div class="art"><i style="background:hsl(16,70%,55%)"></i><i style="background:hsl(205,70%,55%)"></i>one screen</div>
+      <h2>Same PC</h2>
+      <p class="dim">Two to four gods on one computer. You take turns, and the game pauses so the next god can sit down.</p>
+      <h3>Gods at this PC</h3>
+      <div class="opts" id="hotHum"><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+      <h3>AI rivals</h3>
+      <div class="opts" id="hotAi"><button data-v="0" class="on">None</button><button data-v="1">1</button><button data-v="2">2</button></div>
+      <h3>Teams</h3>
+      <div class="opts" id="hotTeam"><button data-v="ffa" class="on">Everyone alone</button><button data-v="coop">All of you vs AI</button><button data-v="2v2">2v2</button></div>
+      <h3>Turn length</h3>
+      <div class="opts" id="hotTurn"><button data-v="0.5">Half a day</button><button data-v="1" class="on">1 day</button><button data-v="2">2 days</button></div>
+      <p class="hint" id="hotNote"></p>
+      <button id="hotGo" class="go">Start</button>
+    </div>
+    <div class="mode">
+      <div class="art"><i style="background:hsl(16,70%,55%)"></i>· · ·<i style="background:hsl(205,70%,55%)"></i>online or LAN</div>
+      <h2>Online or LAN</h2>
+      <p class="dim">Each god on their own computer, over the internet or the same Wi-Fi. No account and no game server. Find random opponents, or play with friends using a code.</p>
+      <h3>Players, with you</h3>
+      <div class="opts" id="lanHum"><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+      <h3>AI rivals</h3>
+      <div class="opts" id="lanAi"><button data-v="0" class="on">None</button><button data-v="1">1</button><button data-v="2">2</button></div>
+      <h3>Teams</h3>
+      <div class="opts" id="lanTeam"><button data-v="ffa" class="on">Everyone alone</button><button data-v="coop">All of you vs AI</button><button data-v="2v2">2v2</button></div>
+      <p class="hint" id="lanNote"></p>
+      <button id="lanSeekB" class="go" style="width:100%;margin-top:12px">Find random opponents</button>
+      <div class="row"><button id="lanHostB" class="bless">Host with a code</button><button id="lanJoinB" class="ghost">Join with a code</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="lan" hidden>
+  <div class="mode lob">
+    <h2 id="lanT"></h2>
+    <p id="lanMsg" class="dim"></p>
+    <div class="namebox" id="lanIPBox" style="margin:10px 0 0;max-width:none"><label for="lanIP">Your LAN address <span class="dim" style="font-weight:400">· leave empty, only for LAN games that will not connect</span></label>
+      <input id="lanIP" maxlength="15" placeholder="for example 192.168.1.20" autocomplete="off" inputmode="decimal"></div>
+    <div id="lanSeek" hidden><h3>Waiting right now</h3><div id="seekList" class="roster"></div></div>
+    <div id="lanHost">
+      <div id="slots"></div>
+      <div class="row"><button id="lanStart" class="go">Start (AI fills empty seats)</button></div>
+    </div>
+    <div id="lanJoin" hidden>
+      <h3>Invite code from the host</h3>
+      <textarea id="jOffer" rows="4" placeholder="Paste the invite code here" aria-label="Invite code"></textarea>
+      <div class="row"><button id="jMake" class="go">Make reply code</button></div>
+      <div id="jAnsBox" hidden><h3>Your reply code</h3><textarea id="jAns" rows="4" readonly aria-label="Reply code"></textarea>
+        <div class="row"><button class="ghost" data-copy="jAns">Copy reply code</button></div></div>
+    </div>
+    <div class="row"><button id="lanBack" class="ghost">Back</button></div>
+  </div>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(3vw,12px) 10px;max-width:1400px;margin:0 auto}
+.top h1{font:600 32px/1.05 "Atkinson Hyperlegible Next",system-ui,sans-serif;margin:0}
+#clock{color:var(--dim);font-size:15px;flex:1 1 180px}
+.speed{display:flex;gap:4px}
+.wrap{display:grid;gap:14px;padding:0 max(3vw,12px) 28px;grid-template-columns:minmax(0,1fr);max-width:1400px;margin:0 auto}
+@media(min-width:980px){.wrap{grid-template-columns:minmax(0,1fr) 390px}}
+.mapbox{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #1c1510,0 14px 30px rgba(0,0,0,.45);background:#1c1510;transition:box-shadow .2s}
+.mapbox.aim{box-shadow:0 0 0 3px var(--bolt),0 0 30px rgba(143,227,255,.5);cursor:crosshair}
+canvas{display:block;width:100%;aspect-ratio:32/22;touch-action:manipulation}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(28,21,16,.9);padding:7px 16px;border-radius:999px;font:600 16px "Atkinson Hyperlegible Next",sans-serif;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#banner.show{opacity:1}
+#over,#pass{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.7);text-align:center;padding:16px}
+#over h2,#pass h2{font-size:44px}
+.console{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px}
+.say{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+select,input{font:16px "Atkinson Hyperlegible Next",sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#271e16;color:var(--ink);padding:0 12px;width:100%}
+select{max-width:170px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chips button,.laws button{flex:none;min-height:36px;font-size:14px;font-weight:600;background:transparent;border-radius:999px;padding:0 12px}
+.laws{display:flex;flex-wrap:wrap;gap:6px}
+.laws button.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.mana{display:grid;grid-template-columns:auto minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.mana i{display:block;height:12px;background:#271e16;border-radius:6px;overflow:hidden}.mana i b{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .4s}
+.powers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.smite{background:#173444;border-color:#3f7f9c;color:var(--bolt)}
+.bless{background:#4a3d16;border-color:#8a7330;color:var(--gold)}
+.rain{background:#22324a;border-color:#40597a;color:#b8d3f0}
+.poor{opacity:.5}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--dim);font-size:14px}
+.tools label{display:flex;align-items:center;gap:8px}
+.tools input[type=range]{width:110px;min-height:0;padding:0;accent-color:var(--bolt)}
+@media(max-width:600px){.say{grid-template-columns:minmax(0,1fr) auto}.say select{grid-column:1/-1;max-width:none}.top h1{font-size:28px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.b{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;line-height:1.3}
+.b i{display:block;height:8px;background:#271e16;border-radius:5px;overflow:hidden}.b i b{display:block;height:100%;border-radius:5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 14px}
+.now{margin:4px 0 0;font-size:15px}.now em{color:var(--dim)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tags span{font-size:13px;background:#271e16;border-radius:999px;padding:2px 10px}.tags span.got{background:#4a3d16;color:var(--gold)}
+.mem{margin:0;padding-left:18px;font-size:14px;color:var(--dim)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{min-height:38px;flex:1;padding:0 8px}
+#hist{position:relative}.ch{font:600 14px "Atkinson Hyperlegible Next",sans-serif;color:var(--dim);margin:10px 0 4px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:2px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.cw svg{display:block;max-width:100%;height:auto;touch-action:none}
+.htip{position:absolute;pointer-events:none;background:#1c1510;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap;z-index:2;line-height:1.4}
+.scroll{overflow-x:auto}.ht{border-collapse:collapse;font-size:13px;width:100%}.ht td,.ht th{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line)}.ht th:first-child,.ht td:first-child{text-align:left}
+#log,#book{max-height:380px;overflow-y:auto;font-size:14px;display:grid;gap:5px;align-content:start}
+#log p{margin:0;padding-left:10px;border-left:3px solid var(--line)}
+#log small{color:var(--dim);margin-right:6px}
+#log .death{border-color:var(--blood)}#log .bad{border-color:#d88b3a}#log .good{border-color:var(--moss)}#log .lg-god{border-color:var(--bolt)}#log .reply{border-color:#8a7330;color:#efe0bd}
+#book h4{font:600 17px "Atkinson Hyperlegible Next",sans-serif;margin:8px 0 2px;color:var(--gold)}
+#book p{margin:0;font-size:15px;line-height:1.55}#book sup{color:var(--dim);margin-right:4px}
+.roster{display:flex;flex-wrap:wrap;gap:6px}.roster button,.roster span.pl{min-height:40px;padding:0 10px;font-size:14px;display:flex;align-items:center;gap:7px}
+.roster span.pl{border:1px solid var(--line);border-radius:12px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.rv{display:flex;align-items:center;gap:8px;font-size:14px;margin:3px 0}
+details{font-size:14px;color:var(--dim)}summary{cursor:pointer;color:var(--ink);font-weight:700;min-height:32px}
+</style>
+<header class="top">
+  <h1>Godbox</h1>
+  <div id="clock"></div>
+  <div class="speed" role="group" aria-label="Speed">
+    <button id="pause">Pause</button><button data-sp="1" class="on">1×</button><button data-sp="3">3×</button><button data-sp="8">8×</button>
+  </div>
+  <button id="endTurn" class="ghost" hidden>End turn</button><button id="tomenu" class="ghost">Menu</button>
+</header>
+<main class="wrap">
+  <section>
+    <div class="mapbox" id="mapbox"><canvas id="map" aria-label="The world of the creatures"></canvas><div id="banner"></div>
+      <div id="over" hidden><div><h2 id="overT"></h2><p id="overP" class="dim"></p><div class="row" style="justify-content:center"><button id="overMenu" class="go">Back to menu</button><button id="overStay" class="ghost">Keep watching</button></div></div></div>
+      <div id="pass" hidden><div><h2 id="passT"></h2><p id="passP" class="dim"></p><div class="row" style="justify-content:center"><button id="passGo" class="go">I'm ready</button></div></div></div>
+    </div>
+    <div class="console">
+      <div class="mana" id="mana"></div>
+      <form class="say" id="sayform">
+        <select id="tgt" aria-label="Who hears you"></select>
+        <input id="msg" placeholder="Speak to your people…" autocomplete="off" maxlength="160" aria-label="Message">
+        <button class="on" type="submit">Speak</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div class="powers">
+        <button id="smite" class="smite">Smite</button>
+        <button id="bless" class="bless">Bless</button>
+        <button id="rain" class="rain">Rain</button>
+      </div>
+      <div><h3 style="margin-top:0">Commandments <span class="dim" style="font-weight:400">· up to 3 · 30 faith each, free to repeal</span></h3><div class="laws" id="laws"></div></div>
+      <div class="tools">
+        <label id="chaosL">Chaos <input type="range" id="chaos" min="0" max="2" step="1" value="1"> <b id="chaosv">Normal</b></label>
+        <label><input type="checkbox" id="names" style="width:18px;min-height:18px"> Show names</label>
+        <label><input type="checkbox" id="sMusic" style="width:18px;min-height:18px"> Music</label>
+        <label><input type="checkbox" id="sFx" style="width:18px;min-height:18px"> Sounds</label>
+        <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+        <label><input type="checkbox" id="zoom" style="width:18px;min-height:18px"> Close-up camera</label>
+      </div>
+      <p class="hint">Tap a creature to pick it. Smite and Bless act on the one you picked; with nobody picked, Bless touches all your people and Smite strikes wherever you tap next. Every miracle costs faith, and faith comes from prayer.</p>
+    </div>
+  </section>
+  <aside>
+    <div class="card" id="card"></div>
+    <div class="card">
+      <div class="tabs" role="group" aria-label="Records"><button id="tabLog" class="on">Chronicle</button><button id="tabBook">Holy Book</button><button id="tabHist">History</button></div>
+      <div id="log"></div>
+      <div id="hist" hidden></div>
+      <div id="bookWrap" hidden><div id="book"></div><div class="row"><button id="copyBook" class="ghost">Copy the book</button></div></div>
+    </div>
+    <div class="card">
+      <details><summary>How they live</summary>
+        <p>Every creature has its own small neural network brain. Each choice it makes is judged by how its body and mood change afterwards, so it slowly learns what works. Your praise, scolding, smiting and blessing train that brain too. Babies inherit a mix of both parents' brains and personalities.</p>
+        <p>Faith is your power. Creatures fill it when they pray at your shrine, and every miracle spends it. Commandments push the faithful toward a habit; the devout follow them, doubters break them. The most devout may become prophets who preach to their own and convert rival tribes. Those who lose faith turn heretic and may raise a false idol.</p>
+        <p>Tribes learn as they live: foraging leads to farming, chopping to stone tools, fighting monsters to watchtowers, and nursing the sick to herb lore.</p>
+        <p>Speak in English: "everyone build huts", "Bari attack Zimo", "attack the enemy", "make peace", "how are you?", "good job", "bad!". Each creature decides whether to obey, based on its faith, temper and fear of you.</p>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const TS=24,SIZES={small:[26,18],medium:[32,22],large:[44,30]};
+let W=32,H=22,N=W*H,PW=W*TS,PH=H*TS;
+const GRASS=0,FOREST=1,WATER=2,STONE=3,BERRY=4,BURNT=5;
+const NEEDS=['Hunger','Thirst','Tired','Lonely','Cold','Stress'],NEEDW=['hungry','thirsty','tired','lonely','cold','stressed'];
+const NCOL=['#e17d55','#4aa3e0','#8fb7ff','#f08fb4','#8ee3e8','#ee6a5a'];
+const ACTS=['eat','drink','sleep','forage','chop wood','build','warm up','talk','share food','fight','flee','pray','mate','wander'];
+const [EAT,DRINK,SLEEP,FORAGE,CHOP,BUILD,WARM,TALK,SHARE,FIGHT,FLEE,PRAY,MATE,WANDER]=ACTS.map((_,i)=>i);
+const NA=ACTS.length,NI=20,NH=16,LR=.05,EPS=.08,ENT=.01,CLIP=2.5;
+const DAY=600,SDAYS=3,SEASONS=['Spring','Summer','Autumn','Winter'],ADULT=500,KEY='godbox-v2',KEY1='godbox-v1';
+const TRIBES=[{name:'Ember',hue:16},{name:'Tide',hue:205},{name:'Moss',hue:105},{name:'Dusk',hue:282}];
+const COST={bless:12,blessAll:30,smite:15,rain:20,law:30},MANA=100;
+const LAWS={
+  peace:{t:'Do not harm your own',b:(g,x,o)=>{o[FIGHT]-=1.5*g.tr.faith}},
+  pray:{t:'Pray at dawn',b:(g,x,o)=>{const d=tod();if(d>.2&&d<.38)o[PRAY]+=2.5*g.tr.faith}},
+  share:{t:'Feed the hungry',b:(g,x,o)=>{o[SHARE]+=1.8*g.tr.faith*x[7]}},
+  grow:{t:'Be fruitful and multiply',b:(g,x,o)=>{o[MATE]+=1.2*g.tr.faith}},
+  rest:{t:'Rest when night falls',b:(g,x,o)=>{if(x[13])o[SLEEP]+=1.6*g.tr.faith}},
+  war:{t:'Smite the unbelievers',b:(g,x,o)=>{o[FIGHT]+=x[12]*1.8*g.tr.faith},multi:true}};
+const TRUCE=10,truce=()=>dayNum()<=TRUCE&&G.tribes.length>1;
+const TECH={farm:['Farming',20,'They learned to plant berry bushes by the shrine.'],tools:['Stone tools',20,'They shaped stone into axes and blades.'],
+  tower:['Watchtowers',5,'They raised towers to watch the dark.'],med:['Herb lore',10,'They learned which herbs ease the shivers.']};
+const SKN={f:'foraging',c:'woodcutting',b:'building',h:'hunting',m:'healing'},DOGN=['Sharo','Bundi','Garo','Luna','Medo','Zuza','Brko','Mrki','Lesi','Fifi','Rex','Dzeki'];
+const skl=(g,k)=>g.sk?g.sk[k]||0:0,lvl=(g,k)=>Math.min(5,Math.floor(Math.sqrt(skl(g,k)/2)));
+const isWild=m=>m.tame==null||m.tame<0;
+const SNAME={fire:'campfire',hut:'hut',tower:'watchtower',idol:'false idol',temple:'great temple',saint:'saint statue'};
+const PERS=['vengeful','merciful','trickster'],PERSD={vengeful:'Vengeful',merciful:'Merciful',trickster:'Trickster'};
+const NP=['Ash','Sun','Moon','Stone','River','Thorn','Frost','Iron','Salt','Fern','Storm','Bone','Honey','Owl','Wolf','Cloud','Amber','Reed','Ember','Mist','Raven','Clay','Star','Hollow'],
+  NS=['born','folk','kin','walkers','tide','song','root','fall','mark','ward','light','fire','wood','keepers','hearts','seekers'];
+function randTribeName(not){for(let k=0;k<40;k++){const s=pick(NP)+pick(NS);if(!(not||[]).includes(s))return s}return 'Nameless'}
+const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} '-]/gu,'').replace(/\s+/g,' ').trim().slice(0,18);
+const weekPers=()=>{const d=new Date(),j=new Date(d.getFullYear(),0,1);return PERS[Math.floor(((d-j)/864e5+j.getDay())/7)%3]};
+const cl=v=>v<0?0:v>1?1:v,clr=v=>v<-1?-1:v>1?1:v,rnd=()=>Math.random()*2-1,pick=a=>a[Math.floor(Math.random()*a.length)];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),idx=(x,y)=>y*W+x,inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ord=n=>n+((n%100>10&&n%100<14)?'th':['th','st','nd','rd'][n%10]||'th');
+const STAT={s:Array(14).fill(0),f:Array(14).fill(0),to:Array(14).fill(0)};
+let G=null,dirty=true,logDirty=true,sel=null,aim=false,paused=false,speed=1,showNames=false,mySeat=0,inGame=false,tab='log',overDismissed=false;const FX=[];
+
+// ---------- tribes ----------
+function mkTribe(i,team,ctl,lvl,name,pers){return{i,name:name||TRIBES[i].name,hue:TRIBES[i].hue,team,ctl,lvl:lvl||'smart',pers:pers||null,grudge:-1,mana:40,laws:[],tp:{farm:0,tools:0,tower:0,med:0},tech:{},book:[],alive:true}}
+const multiT=()=>G.tribes.length>1;
+const TR=g=>G.tribes[g.tribe]||G.tribes[0];
+const teamOf=ti=>G.tribes[ti]?G.tribes[ti].team:0;
+const isEnemyT=(a,b)=>teamOf(a)!==teamOf(b);
+const isEnemy=(g,o)=>isEnemyT(g.tribe,o.tribe);
+const hasLaw=(g,k)=>TR(g).laws.includes(k);
+const shrineOf=ti=>G.structs.find(s=>s.t=='shrine'&&s.tribe===ti)||{x:W/2,y:H/2};
+const idolOf=ti=>G.structs.find(s=>s.t=='idol'&&s.tribe===ti);
+const templeOf=ti=>G.structs.find(s=>s.t=='temple'&&s.tribe===ti);
+const ownS=(t,ti)=>G.structs.filter(s=>s.t==t&&s.tribe===ti);
+const popOf=ti=>G.glims.filter(g=>g.tribe===ti).length+G.eggs.filter(e=>e.tribe===ti).length;
+const capOf=()=>[24,24,16,14,12][G.tribes.length]||12;
+const godLabel=ti=>(G.mode!=='multi'&&ti===0)?'You':`The ${G.tribes[ti].name} god`;
+const TCOL=['#dd673c','#3c9add','#47a329','#b457db'],tribeCol=T=>TCOL[(((T.i!=null?T.i:TRIBES.indexOf(T))%4)+4)%4];
+function verse(ti,txt){const T=G.tribes[ti];if(!T)return;T.book.push({y:year(),d:dayNum(),txt});if(T.book.length>160)T.book.shift()}
+
+// ---------- world generation ----------
+function srand(s){s=(s>>>0)||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function field(r,cell){const gw=Math.ceil(W/cell)+2,g=Array.from({length:gw*(Math.ceil(H/cell)+2)},r),sm=t=>t*t*(3-2*t);
+  return(x,y)=>{const fx=x/cell,fy=y/cell,ix=Math.floor(fx),iy=Math.floor(fy),tx=sm(fx-ix),ty=sm(fy-iy),v=(a,b)=>g[(iy+b)*gw+ix+a];
+    return(v(0,0)*(1-tx)+v(1,0)*tx)*(1-ty)+(v(0,1)*(1-tx)+v(1,1)*tx)*ty}}
+const pct=(a,p)=>{const s=Array.from(a).sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};
+const tileC=i=>({x:i%W+.5,y:Math.floor(i/W)+.5});
+const LAYOUT={1:[[.5,.5]],2:[[.2,.5],[.8,.5]],3:[[.2,.5],[.8,.25],[.8,.75]],4:[[.2,.25],[.2,.75],[.8,.25],[.8,.75]]};
+function newWorld(cfg){
+  const sz=SIZES[cfg.size]?cfg.size:'medium';setSize(...SIZES[sz]);
+  const nt=cfg.ctl.length,seed=Math.floor(Math.random()*1e9),r=srand(seed),e1=field(r,9),e2=field(r,4),m1=field(r,7);
+  const E=new Float32Array(N),M=new Float32Array(N);
+  for(let i=0;i<N;i++){const x=i%W,y=Math.floor(i/W);E[i]=.7*e1(x,y)+.3*e2(x,y);M[i]=m1(x,y)}
+  const wl=pct(E,.13),sl=pct(E,.95),fl=pct(M,.68);
+  const spots=LAYOUT[nt].map(([a,b])=>({x:Math.floor(a*W)+.5,y:Math.floor(b*H)+.5}));
+  G={v:2,mode:cfg.mode,size:sz,W,H,tick:Math.floor(DAY*.3),tile:new Uint8Array(N),food:new Float32Array(N),wood:new Float32Array(N),burn:new Float32Array(N),regrow:new Float32Array(N),
+    fires:[],structs:[],glims:[],eggs:[],mobs:[],log:[],graves:[],nextId:1,births:0,deaths:0,rain:0,cold:0,blight:0,eclipse:0,
+    nextEvent:Math.floor(DAY*2.6),chaos:G&&G.chaos!=null?G.chaos:1,lastSeason:0,empty:0,winner:-1,maxGen:1,
+    tribes:cfg.ctl.map((c,i)=>mkTribe(i,cfg.teams?cfg.teams[i]:i,c,cfg.lvl,(cfg.names||[])[i],(cfg.pers||[])[i]))};
+  {const used=(cfg.names||[]).filter(Boolean);G.tribes.forEach(T=>{if(!(cfg.names||[])[T.i]){T.name=randTribeName(used);used.push(T.name)}})}
+  for(let i=0;i<N;i++){const x=i%W,y=Math.floor(i/W),dm=Math.min(...spots.map(s=>Math.hypot(x+.5-s.x,y+.5-s.y)));let t=GRASS;
+    if(E[i]<wl)t=WATER;else if(E[i]>sl)t=STONE;else if(M[i]>fl)t=FOREST;else if(r()<.08)t=BERRY;
+    if(dm<2.6||(dm<5.5&&(t==WATER||t==STONE)))t=GRASS;G.tile[i]=t;if(t==FOREST)G.wood[i]=3;if(t==BERRY)G.food[i]=3}
+  if(!G.tile.some(t=>t==WATER)){let best=null,bd=-1;for(let y=2;y<H-2;y+=2)for(let x=3;x<W-3;x+=2){const d=Math.min(...spots.map(s=>Math.hypot(x-s.x,y-s.y)));if(d>bd){bd=d;best=[x,y]}}
+    for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++)if(inb(best[0]+dx,best[1]+dy))G.tile[idx(best[0]+dx,best[1]+dy)]=WATER}
+  spots.forEach((s,ti)=>{const cx=Math.floor(s.x),cy=Math.floor(s.y);
+    if(!G.tile.some((t,i)=>t==WATER&&Math.hypot(i%W+.5-s.x,Math.floor(i/W)+.5-s.y)<7)){const a=Math.random()*6.283,px=Math.round(cx+Math.cos(a)*5),py=Math.round(cy+Math.sin(a)*4);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(px+dx,py+dy)&&Math.abs(dx)+Math.abs(dy)<2){const j=idx(px+dx,py+dy);G.tile[j]=WATER;G.food[j]=0;G.wood[j]=0}}
+    for(let k=0;k<7;k++){const a=k/7*6.283,x=Math.floor(cx+Math.cos(a)*4),y=Math.floor(cy+Math.sin(a)*3.5);if(inb(x,y)&&G.tile[idx(x,y)]==GRASS){G.tile[idx(x,y)]=BERRY;G.food[idx(x,y)]=3}}
+    G.structs.push({t:'shrine',x:s.x,y:s.y,tribe:ti});
+    for(let k=0;k<6;k++){const a=k/6*6.283;newGlim(s.x+Math.cos(a)*2,s.y+Math.sin(a)*1.8,null,null,null,ti)}});
+  for(const a of G.glims)for(const b of G.glims)if(a!==b&&a.tribe===b.tribe)a.rel[b.id]=.15+Math.random()*.2;
+  addLog(nt>1?`The world is born. ${nt} tribes wake beside their shrines.`:'The world is born. Six little souls wake beside your shrine.','good');
+  if(nt>1)addLog(`The tribes keep an uneasy truce for the first ${TRUCE} days.`);
+  G.tribes.forEach(T=>verse(T.i,`In the beginning there was the shrine, and six souls of the ${T.name} woke beside it.`));
+  G.hist=[];recordHist();dirty=true;sel=null;logDirty=true;overDismissed=false}
+
+// ---------- brains ----------
+const mkNet=()=>({A:Array.from({length:NH},()=>Array.from({length:NI},()=>rnd()*.5)),B:Array.from({length:NA},()=>Array.from({length:NH+1},()=>rnd()*.5))});
+const mut=v=>Math.random()<.1?v+rnd()*.3:v;
+const crossNet=(a,b)=>({A:a.A.map((row,j)=>(Math.random()<.5?row:b.A[j]).map(mut)),B:a.B.map((row,k)=>(Math.random()<.5?row:b.B[k]).map(mut))});
+function fwd(n,x,off){const h=n.A.map(w=>{let s=0;for(let i=0;i<NI;i++)s+=w[i]*x[i];return Math.tanh(s)});h.push(1);
+  const z=n.B.map((w,k)=>{let s=off?off[k]:0;for(let j=0;j<=NH;j++)s+=w[j]*h[j];return s});
+  const m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),S=e.reduce((a,b)=>a+b,0);return{h,p:e.map(v=>v/S)}}
+function learn(n,x,a,R,off){if(!x||a<0)return;R=Math.max(-CLIP,Math.min(CLIP,R));const{h,p}=fwd(n,x,off),dh=[];
+  const dz=p.map((v,k)=>((k==a)-v)*R+ENT*(1/NA-v));
+  for(let j=0;j<NH;j++){let s=0;for(let k=0;k<NA;k++)s+=n.B[k][j]*dz[k];dh[j]=s*(1-h[j]*h[j])}
+  for(let k=0;k<NA;k++)for(let j=0;j<=NH;j++)n.B[k][j]+=LR*dz[k]*h[j];
+  for(let j=0;j<NH;j++)for(let i=0;i<NI;i++)n.A[j][i]+=LR*dh[j]*x[i]}
+function sample(p){let r=Math.random(),a=0;while(a<p.length-1&&(r-=p[a])>0)a++;return a}
+function instinct(x){const o=new Array(NA).fill(0);
+  o[EAT]=x[0]*(x[7]>0?2.2:.8);o[FORAGE]=x[0]*1.4*(1-x[7]);o[DRINK]=x[1]*2.4;o[SLEEP]=x[2]*2*(x[13]?1.3:.8);
+  o[TALK]=x[3]*1.8;o[WARM]=x[4]*2;o[BUILD]=x[8]>.99?.8+x[4]:-.5;o[CHOP]=.4*(1-x[8]);o[SHARE]=x[18]*x[7]*.8;
+  o[FIGHT]=x[9]*(x[17]*1.5+.2)+x[12]*x[17];o[FLEE]=x[10]*2;o[PRAY]=x[5]*1.6*x[16];o[MATE]=(1-x[0])*(1-x[5])*.6;o[WANDER]=.2;return o.map(v=>v*2)}
+function offs(g,x){const o=instinct(x);for(const k of TR(g).laws)if(LAWS[k])LAWS[k].b(g,x,o);return o}
+
+// ---------- creatures ----------
+const SYL=['ba','ri','mo','ka','lu','zi','ne','to','vi','sa','dra','go','mi','le','ja','ko','pe','ze','ur','ix','fe','bo','ta','ni','ul'];
+function mkName(){for(let k=0;k<60;k++){let s=pick(SYL)+pick(SYL)+(Math.random()<.35?pick(['n','k','x','s','o']):'');s=s[0].toUpperCase()+s.slice(1);
+  if(!G.glims.some(g=>g.name==s))return s}return 'Blip'+G.nextId}
+const snapP=o=>({id:o.id,net:JSON.parse(JSON.stringify(o.net)),tr:{...o.tr},sk:{...(o.sk||{})},hue:o.hue,gen:o.gen});
+function newGlim(x,y,pa,pb,faith,ti){
+  ti=ti||0;const T=G.tribes[ti],mix=k=>pa?cl((pa.tr[k]+pb.tr[k])/2+rnd()*.15):Math.random();
+  const hue=pa?(((pa.hue+pb.hue)/2+rnd()*12)+360)%360:G.tribes.length>1?(T.hue+rnd()*16+360)%360:Math.random()*360;
+  const g={id:G.nextId++,name:mkName(),tribe:ti,role:null,sins:0,spyFor:-1,exposed:false,x,y,hue,
+    n:[.25,.25,.2,.3,.2,.2],hp:20,maxHp:20,atk:3,age:pa?0:ADULT+Math.random()*1500,life:7500+Math.random()*4000,
+    gen:pa?Math.max(pa.gen,pb.gen)+1:1,tr:{agg:mix('agg'),kind:mix('kind'),brave:mix('brave'),faith:pa?cl((pa.tr.faith+pb.tr.faith)/2+rnd()*.1):faith!=null?faith:.3+Math.random()*.5},
+    rel:{},food:1,wood:0,sk:Object.fromEntries(Object.keys(SKN).map(k=>[k,pa?Math.round((((pa.sk||{})[k]||0)+((pb.sk||{})[k]||0))/2*.4):0])),guard:false,net:pa?crossNet(pa.net,pb.net):mkNet(),avgR:0,mem:[],kills:0,thought:'Waking up',
+    act:-1,tx:x,ty:y,rad:.5,rk:null,rid:0,work:0,dur:0,timer:0,x0:null,o0:null,w0:0,bonus:0,forced:false,failed:false,
+    lastX:null,lastO:null,lastA:-1,cmd:null,brk:null,pt:null,sick:0,fear:0,mateCd:0,hurt:'',fx:1,site:-1,plant:false};
+  g.maxHp=Math.round(16+g.tr.brave*8);g.hp=g.maxHp;g.atk=2+g.tr.agg*3;
+  for(const p of[pa,pb]){if(!p)continue;g.rel[p.id]=.6;const live=G.glims.find(o=>o.id==p.id);if(live)live.rel[g.id]=.7}
+  G.glims.push(g);return g}
+function rel(g,o){const v=g.rel[o.id];return v!=null?v:g.tribe===o.tribe?0:isEnemy(g,o)?-.25:.05}
+const isBaby=g=>g.baby!=null?g.baby:g.age<ADULT;
+const isElder=g=>g.elder!=null?g.elder:g.age>g.life*.82;
+function nearest(list,from,maxD,filt){let b=null,bd=maxD;for(const o of list){if(o===from||(filt&&!filt(o)))continue;const d=dist(from,o);if(d<bd){bd=d;b=o}}return b}
+function nearestTile(g,types,maxD,filt){let b=-1,bd=maxD*maxD;for(let i=0;i<N;i++){if(!types.includes(G.tile[i])||(filt&&!filt(i)))continue;
+  const dx=i%W+.5-g.x,dy=Math.floor(i/W)+.5-g.y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=i}}return b}
+function nearestFire(g,maxD){let b=null,bd=maxD;for(const i of G.fires){const c=tileC(i),d=dist(g,c);if(d<bd){bd=d;b=c}}return b}
+const structs=t=>G.structs.filter(s=>s.t==t);
+function threatOf(g){let t=nearest(G.mobs,g,7,o=>isWild(o)||(isEnemyT(o.tame,g.tribe)&&!truce()));
+  const b=nearest(G.glims,g,6,o=>(o.brk&&o.brk.type=='berserk')||(o.act==FIGHT&&o.rk=='g'&&o.rid==g.id));
+  if(b&&(!t||dist(g,b)<dist(g,t)))t=b;return t}
+function shelter(g){if(nearest(structs('fire'),g,2.2))return .9;if(nearest(ownS('hut',g.tribe),g,1))return .65;return 0}
+const onFire=g=>G.burn[idx(Math.floor(g.x),Math.floor(g.y))]>0;
+const wb=g=>.55*(1-g.n.reduce((a,b)=>a+b,0)/6)+.45*g.hp/g.maxHp;
+const mood=g=>g.md!=null?g.md:cl(1-(g.n[0]+g.n[1]+g.n[2]+g.n[3]+g.n[4]+2*g.n[5])/7);
+const moodName=m=>m>.8?'Joyful':m>.62?'Content':m>.45?'Uneasy':m>.3?'Miserable':'Desperate';
+function inputs(g){const t=threatOf(g),f=nearest(G.glims,g,5,o=>rel(g,o)>.2),rv=nearest(G.glims,g,7,o=>rel(g,o)<-.3||(isEnemy(g,o)&&dist(g,o)<5));
+  return[...g.n,g.hp/g.maxHp,g.food/3,g.wood/3,t?1:0,t?cl((t.atk||3)/Math.max(1,g.hp)*2):0,f?1:0,rv?1:0,night()?1:0,season()==3?1:0,shelter(g),g.tr.faith,g.tr.agg,g.tr.kind,1]}
+
+// ---------- time ----------
+const tod=()=>(G.tick%DAY)/DAY,light=()=>cl(.5-.9*Math.cos(tod()*2*Math.PI)),night=()=>light()<.3;
+const dayNum=()=>Math.floor(G.tick/DAY)+1,season=()=>Math.floor(G.tick/DAY/SDAYS)%4,year=()=>Math.floor(G.tick/(DAY*SDAYS*4))+1;
+const temp=()=>cl([.35,.1,.45,.85][season()]+(1-light())*.25+(G.cold>0?.45:0));
+
+// ---------- log, speech, memory ----------
+function addLog(txt,cls,to){G.log.unshift({d:dayNum(),txt,cls:cls||'',to:to==null?-1:to});if(G.log.length>90)G.log.length=90;logDirty=true}
+function mem(g,txt){g.mem.unshift(`Day ${dayNum()}: ${txt}`);if(g.mem.length>8)g.mem.length=8}
+function say(g,txt){g.say={txt,until:performance.now()+4200}}
+let bannerT=0;function banner(txt){const b=$('banner');b.textContent=txt;b.classList.add('show');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('show'),3600)}
+const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]||'');
+const L={
+  obeyHi:['As you command, Great One.','Yes! I will {a} at once.','Your will be done.','I hear and obey.'],
+  obeyMid:["Fine... I'll {a}.",'If you say so, sky voice.','Okay. {A}, then.'],
+  fightT:['I will deal with {t}.','{t} is finished!','For you, Great One. Sorry, {t}.'],
+  war:['For the shrine!','Death to the unbelievers!','They will learn our god!'],
+  refAgg:['No. Make me.','Who are you to order me?','I do what I want.'],refLow:["You aren't real.",'Voices again... ignore them.','Hm? No.'],refMid:['Not now.','Maybe later.',"I'm busy, sky."],
+  praise:['*glows happily*','Thank you, Great One!','I knew it was right!','Yay!'],scold:['Sorry...',"I won't do it again.",'Hmph.','But I wanted to!'],
+  peace:['Fine. Peace.',"I'll calm down.",'Peace... for now.'],
+  hi:['The sky speaks in riddles.','I will think on this.',"Yes... I understand. (I don't.)",'Wise words, Great One.'],lo:['Weird noises from above.','...?','Who said that?'],
+  smitten:["AAAH! I'm sorry!",'Why?!','I deserve it...','You monster!'],witness:['The sky is angry!',"Don't hurt us!","Who's next?!",'Did you see that?!'],
+  blessed:['I feel warm light!','Thank you!!','I am chosen!','Golden...'],
+  chat:['Nice weather, {t}.','Have you heard the sky voice?','Berries again?','Let us stick together.','I dreamed of lightning.',"You're my favourite, {t}.",'Do you think the shrine is listening?'],
+  argue:['You stole my berries!','Stop looking at me, {t}.','Ugh, you again.',"I'll remember this!",'You smell like smoke.'],
+  preach:['The sky sees you, {t}.','Pray, {t}, and be warm.','Our god is near!','Kneel at the shrine with me.'],
+  convertA:['Your god is a liar, {t}. Come with us.','Ours is the true sky, {t}.','Leave your cold shrine, {t}.'],
+  doubt:['Has the sky ever fed you, {t}?','It is only thunder, {t}.','The shrine is just a rock.','Nobody up there cares.'],
+  teach:['Watch closely, {t}.','Like this, {t}. Gently.','My mother showed me this.','You will be good at {s}, {t}.','Hold it this way, little one.'],
+  enemy:['Go back to your shrine!','Your god is weak!','This is our land.','Heathen!']};
+
+// ---------- actions ----------
+function setT(g,x,y,rad){g.tx=Math.max(.3,Math.min(W-.3,x));g.ty=Math.max(.3,Math.min(H-.3,y));g.rad=rad||.6}
+function getRef(g){return g.rk=='g'?G.glims.find(o=>o.id==g.rid)||null:g.rk=='m'?G.mobs.find(o=>o.id==g.rid)||null:g.rk=='s'?G.structs.find(s=>s.id===g.rid)||null:null}
+function findAny(k,id){return k=='g'?G.glims.find(o=>o.id==id):G.mobs.find(o=>o.id==id)}
+function decide(g){
+  if(g.brk){start(g,g.brk.act,true);return}
+  if(g.guard&&night()&&!g.cmd&&g.n[0]<.8&&g.n[1]<.8&&g.n[2]<.92&&g.hp>g.maxHp*.4){start(g,WANDER,true);return}
+  if(g.cmd&&g.cmd.act==FIGHT&&(g.n[0]>.75||g.n[1]>.75||g.n[2]>.9||g.hp<g.maxHp*.35))g.cmd=null;
+  if(g.cmd){const c=g.cmd;if(c.act==FIGHT&&G.tick<c.until){start(g,FIGHT,true);return}if(c.once){g.cmd=null;start(g,c.act,true);return}g.cmd=null}
+  const x=inputs(g),p=fwd(g.net,x,offs(g,x)).p;
+  start(g,Math.random()<EPS?Math.floor(Math.random()*NA):sample(p),false)}
+function sin(g,what){g.sins=(g.sins||0)+1;g.tr.faith=cl(g.tr.faith-.04);addLog(`${g.name} sinned: ${what}.`,'bad');if(Math.random()<.5)verse(g.tribe,`And ${g.name} broke the law of the sky, and ${what}.`)}
+function addTP(g,k,v){const T=TR(g);if(T.tech[k])return;T.tp[k]+=v;const[nm,need,txt]=TECH[k];
+  if(T.tp[k]>=need&&(k!='tower'||T.tech.tools)){T.tech[k]=true;addLog(`The ${T.name} discovered ${nm}!`,'good');verse(T.i,`And the ${T.name} were given a new knowing. ${txt}`);if(T.i===mySeat)banner(`Your people discovered ${nm}`)}}
+function start(g,a,forced){
+  const x=inputs(g);
+  Object.assign(g,{act:a,x0:x,o0:offs(g,x),w0:wb(g),bonus:0,work:0,timer:0,forced,failed:false,rk:null,rid:0,dur:20,site:-1,plant:false,noLearn:false});
+  STAT.s[a]++;const fail=(why,pen=.6)=>{STAT.f[a]++;g.bonus-=pen;g.failed=true;g.dur=1;setT(g,g.x,g.y);g.thought=why};
+  const pt=g.pt;g.pt=null;const T=TR(g);
+  if(!forced){const need={[EAT]:0,[DRINK]:1,[SLEEP]:2,[TALK]:3,[WARM]:4,[PRAY]:5}[a];
+    if(need!=null&&g.n[need]<(a==SLEEP?.2:.12)){fail(`I'm not ${NEEDW[need]}`,.4);return}}
+  switch(a){
+    case EAT:if(g.food>=1){setT(g,g.x,g.y);g.dur=8;g.thought='Eating from my stash'}else{const i=nearestTile(g,[BERRY],20,i=>G.food[i]>=1);
+      if(i<0)fail('Nothing to eat...');else{const c=tileC(i);setT(g,c.x,c.y,.7);g.site=i;g.dur=8;g.thought='Off to eat berries'}}break;
+    case DRINK:{const i=nearestTile(g,[WATER],60);if(i<0)fail('No water anywhere');else{const c=tileC(i);setT(g,c.x,c.y,1.1);g.dur=10;g.thought='So thirsty'}}break;
+    case SLEEP:{const h=nearest(ownS('hut',g.tribe),g,8);if(h){setT(g,h.x,h.y,.4);g.thought='Going home to sleep'}else{setT(g,g.x,g.y);g.thought=g.brk?'Leave me alone.':'Sleeping on the ground'}g.dur=g.brk?60:130}break;
+    case FORAGE:{if(g.food>=3){fail('My hands are full',.3);break}const i=nearestTile(g,[BERRY],16,i=>G.food[i]>=1);
+      const far=i<0||dist(g,tileC(i))>9;
+      if(far&&T.tech.farm){const s=shrineOf(g.tribe),j=nearestTile(s,[GRASS],5.5,j=>!G.burn[j]&&!G.structs.some(st=>Math.floor(st.x)==j%W&&Math.floor(st.y)==Math.floor(j/W)));
+        if(j>=0){const c=tileC(j);setT(g,c.x,c.y,.7);g.site=j;g.plant=true;g.dur=25;g.thought='Planting a berry bush';break}}
+      if(i<0)fail('No berries left');else{const c=tileC(i);setT(g,c.x,c.y,.7);g.site=i;g.dur=Math.round(15*(1-.08*lvl(g,'f')));g.thought='Picking berries'}}break;
+    case CHOP:{if(g.wood>=3){fail('Already carrying wood',.3);break}const i=nearestTile(g,[FOREST],18,i=>G.wood[i]>=1&&!G.burn[i]);
+      if(i<0)fail('No trees nearby');else{const c=tileC(i);setT(g,c.x,c.y,.9);g.site=i;g.dur=Math.round((T.tech.tools?12:20)*(1-.08*lvl(g,'c')));g.thought='Chopping wood'}}break;
+    case BUILD:{if(g.wood<3){fail('I need 3 wood first');break}
+      {const tw=templeOf(g.tribe);if(tw&&!tw.done&&Math.random()<.55){g.bsite={x:tw.x,y:tw.y};g.btype='templework';setT(g,tw.x,tw.y,1.5);g.dur=Math.round(30*(1-.08*lvl(g,'b')));g.thought='Working on the great temple';break}}if(G.structs.length>=24+8*G.tribes.length){fail('No more room for buildings',.3);break}
+      let type;if(g.role=='heretic'&&!idolOf(g.tribe))type='idol';
+      else{const nf=nearest(structs('fire'),g,6);type=!nf?'fire':(T.tech.tower&&ownS('tower',g.tribe).length<2&&Math.random()<.35)?'tower':(ownS('hut',g.tribe).length<Math.ceil(popOf(g.tribe)/2)||Math.random()<.6?'hut':'fire')}
+      let site=null;
+      for(let k=0;k<25&&!site;k++){const sx=Math.floor(g.x+rnd()*4),sy=Math.floor(g.y+rnd()*4);if(!inb(sx,sy))continue;const t=G.tile[idx(sx,sy)];
+        if((t==GRASS||t==BURNT)&&!G.burn[idx(sx,sy)]&&!G.structs.some(s=>Math.abs(s.x-sx-.5)<1.1&&Math.abs(s.y-sy-.5)<1.1))site={x:sx+.5,y:sy+.5}}
+      if(!site){fail('No room to build here');break}g.bsite=site;g.btype=type;setT(g,site.x,site.y,1);g.dur=Math.round(40*(1-.08*lvl(g,'b')));g.thought=`Building a ${SNAME[type]}`}break;
+    case WARM:{const f=nearest(structs('fire'),g,16),h=f?null:nearest(ownS('hut',g.tribe),g,10);const s=f||h;
+      if(!s)fail('No fire to warm up by');else{setT(g,s.x,s.y,f?1.2:.4);g.dur=60;g.thought=f?'Warming by the fire':'Hiding from the cold'}}break;
+    case TALK:{let best=null;
+      if(g.role=='prophet'&&multiT()&&Math.random()<.35)best=nearest(G.glims,g,14,o=>isEnemy(g,o)&&o.act!=FIGHT&&!o.brk);
+      if(!best){let bs=-9;for(const o of G.glims){if(o===g)continue;const d=dist(g,o);if(d>12)continue;const s=rel(g,o)*1.5-d*.08+(o.brk?-3:0)+(isBaby(o)&&o.tribe===g.tribe&&!isBaby(g)&&g.age>ADULT*3?.8:0);if(s>bs){bs=s;best=o}}}
+      if(!best)fail('Nobody to talk to');else{g.rk='g';g.rid=best.id;setT(g,best.x,best.y,1.1);g.dur=30;g.thought=isEnemy(g,best)?(g.role=='prophet'?`Preaching to ${best.name}`:`Eyeing ${best.name}`):`Going to talk to ${best.name}`}}break;
+    case SHARE:{if(g.food<1){fail('No food to share');break}const o=nearest(G.glims,g,12,o=>o.n[0]>.45&&!isEnemy(g,o));
+      if(!o)fail('Everyone is fed',.3);else{g.rk='g';g.rid=o.id;setT(g,o.x,o.y,1.1);g.dur=5;g.thought=`Bringing food to ${o.name}`}}break;
+    case FIGHT:{let t=pt?findAny(pt.k,pt.id):null;
+      if(!t&&((g.cmd&&g.cmd.war)||hasLaw(g,'war'))&&Math.random()<.3){const tw=G.structs.find(s=>s.t=='temple'&&s.done&&isEnemyT(g.tribe,s.tribe)&&dist(g,s)<16);
+        if(tw){g.rk='s';g.rid=tw.id;setT(g,tw.x,tw.y,1.5);g.dur=1e9;g.thought='Tearing down their temple!';break}}
+      if(!t&&g.cmd&&g.cmd.act==FIGHT){if(g.cmd.tid){t=G.glims.find(o=>o.id==g.cmd.tid)||null;if(!t)g.cmd=null}else if(g.cmd.war)t=nearest(G.glims,g,40,o=>isEnemy(g,o))}
+      if(!t&&g.brk&&g.brk.type=='berserk')t=nearest(G.glims,g,25);
+      if(!t)t=nearest(G.mobs,g,12,isWild);
+      if(!t)t=nearest(G.glims,g,10,o=>rel(g,o)<-.3);
+      if(!t&&!truce()&&(hasLaw(g,'war')||g.tr.agg>.6))t=nearest(G.glims,g,8,o=>isEnemy(g,o));
+      if(!t){fail('Nothing to fight',1);break}
+      g.rk=t.n?'g':'m';g.rid=t.id;setT(g,t.x,t.y,1);g.dur=1e9;g.thought=t.n?`Fighting ${t.name}!`:`Fighting the ${t.kind}!`;
+      if(t.n&&!g.brk){t.rel[g.id]=clr(rel(t,g)-.1);if(t.tribe===g.tribe&&hasLaw(g,'peace'))sin(g,`raised a hand against ${t.name}`)}}break;
+    case FLEE:{const t=pt?findAny(pt.k,pt.id):threatOf(g),src=t||nearestFire(g,5);if(!src){fail('Nothing to run from',.4);break}
+      const dx=g.x-src.x,dy=g.y-src.y,d=Math.hypot(dx,dy)||1;setT(g,g.x+dx/d*6,g.y+dy/d*6,.5);g.dur=1;g.thought='Run!'}break;
+    case PRAY:{const idol=(g.role=='heretic'||g.tr.faith<.3)?idolOf(g.tribe):null,s=idol||G.structs.find(s=>s.t=='shrine'&&s.tribe===g.tribe);
+      if(!s){fail('Where is the shrine?');break}g.atIdol=!!idol;setT(g,s.x,s.y,1.3);g.dur=40;g.thought=idol?'Kneeling at the idol':'Praying to the sky'}break;
+    case MATE:{if(isBaby(g)||g.mateCd>0||popOf(g.tribe)>=capOf()||g.n[0]>.6){fail('Not now',.3);break}
+      const few=popOf(g.tribe)<8,o=nearest(G.glims,g,few?20:14,o=>o.tribe===g.tribe&&!isBaby(o)&&o.mateCd<=0&&rel(g,o)>(few?.1:.35)&&rel(o,g)>(few?.05:.25)&&o.n[0]<.7&&!o.brk);
+      if(!o)fail('Nobody loves me back',.4);else{g.rk='g';g.rid=o.id;setT(g,o.x,o.y,1);g.dur=30;g.thought=`Courting ${o.name}`}}break;
+    case WANDER:{let tx=null,ty=null;
+      if(g.brk&&g.brk.type=='fire'){const i=nearestTile(g,[FOREST],30,i=>!G.burn[i]);if(i>=0){const c=tileC(i);tx=c.x;ty=c.y}g.thought='Burn. It all burns.'}
+      else if(g.brk&&g.brk.type=='wander'){tx=Math.random()<.5?.5:W-.5;ty=Math.random()*H;g.thought='Where am I...'}
+      else if(g.guard&&night()){const s=shrineOf(g.tribe),a=Math.random()*6.283,r=3+Math.random()*2.5;tx=s.x+Math.cos(a)*r;ty=s.y+Math.sin(a)*r;g.thought='Keeping the night watch';g.noLearn=true}
+      else g.thought='Exploring';
+      if(tx==null){tx=g.x+rnd()*7;ty=g.y+rnd()*7}setT(g,tx,ty,.8);g.dur=5}break}}
+function complete(g,a){
+  const ref=getRef(g),T=TR(g);
+  switch(a){
+    case EAT:if(g.food>=1){g.food--;g.n[0]-=.45}else if(g.site>=0&&G.food[g.site]>=1){G.food[g.site]--;g.n[0]-=.45}else g.bonus-=.3;break;
+    case DRINK:g.n[1]-=.6;break;
+    case SLEEP:g.n[5]-=.05;break;
+    case FORAGE:if(g.plant){if(G.tile[g.site]==GRASS){G.tile[g.site]=BERRY;G.food[g.site]=1;dirty=true;g.bonus+=.6;mem(g,'I planted a berry bush.')}}
+      else{const take=Math.min(3-g.food,Math.floor(G.food[g.site]));g.food+=take;G.food[g.site]-=take;g.bonus+=take*.25;if(take){addTP(g,'farm',1);gainSk(g,'f')}}break;
+    case CHOP:{const take=Math.min(3-g.wood,Math.floor(G.wood[g.site]));g.wood+=take;G.wood[g.site]-=take;if(G.wood[g.site]<1){G.tile[g.site]=GRASS;G.wood[g.site]=0}g.bonus+=take*.2;dirty=true;if(take){addTP(g,'tools',1);gainSk(g,'c')}}break;
+    case BUILD:if(g.btype==='templework'){const tw=templeOf(g.tribe);if(tw&&!tw.done&&g.wood>=3){g.wood-=3;tw.prog+=3;g.bonus+=1.5;gainSk(g,'b');mem(g,'I hauled wood for the great temple.');if(tw.prog>=60)finishTemple(tw)}break}
+      if(g.wood>=3&&g.bsite&&!G.structs.some(s=>dist(s,g.bsite)<1)){g.wood-=3;G.structs.push({t:g.btype,x:g.bsite.x,y:g.bsite.y,tribe:g.tribe});g.bonus+=1.5;gainSk(g,'b');
+      if(g.btype=='idol'){addLog(`${g.name} raised a false idol!`,'bad');verse(g.tribe,`But ${g.name} turned from the shrine and raised a false idol, and the doubters gathered there.`)}
+      else addLog(`${g.name} built a ${SNAME[g.btype]}.`,'good');mem(g,`I built a ${SNAME[g.btype]}.`)}break;
+    case SHARE:if(ref&&g.food>=1){g.food--;ref.n[0]=cl(ref.n[0]-.4);ref.rel[g.id]=clr(rel(ref,g)+.25);g.rel[ref.id]=clr(rel(g,ref)+.05);g.bonus+=.4+g.tr.kind*.8;
+      say(ref,`Thank you, ${g.name}!`);mem(ref,`${g.name} fed me.`);addTP(g,'med',1);ref.hp=Math.min(ref.maxHp,ref.hp+lvl(g,'m')*2);if(ref.sick)ref.sick=Math.max(0,ref.sick-lvl(g,'m')*60);gainSk(g,'m')}break;
+    case PRAY:if(g.atIdol){g.n[5]-=.15;g.tr.faith=cl(g.tr.faith-.01)}
+      else{g.tr.faith=cl(g.tr.faith+.03*(1-g.tr.faith));g.n[5]-=.1;g.bonus+=.3*g.tr.faith;const tw=templeOf(g.tribe);T.mana=Math.min(MANA,T.mana+(1.5+2.5*g.tr.faith)*(tw&&tw.done?1.5:1));g.n[5]=cl(g.n[5]-.04*ownS('saint',g.tribe).length)}break;
+    case MATE:if(ref&&!ref.dead&&dist(g,ref)<1.6&&popOf(g.tribe)<capOf()){
+      G.eggs.push({x:(g.x+ref.x)/2,y:(g.y+ref.y)/2,hatch:G.tick+260,tribe:g.tribe,pa:snapP(g),pb:snapP(ref)});g.mateCd=ref.mateCd=popOf(g.tribe)<8?500:900;g.bonus+=2;
+      g.rel[ref.id]=clr(rel(g,ref)+.1);ref.rel[g.id]=clr(rel(ref,g)+.1);addLog(`${g.name} and ${ref.name} laid an egg.`,'good');mem(g,`${ref.name} and I made an egg.`);mem(ref,`${g.name} and I made an egg.`)}break;
+    case WANDER:g.n[5]-=.05;if(g.brk&&g.brk.type=='fire'){const i=nearestTile(g,[FOREST,GRASS,BERRY],1.6,i=>!G.burn[i]);
+      if(i>=0){ignite(i);addLog(`${g.name} set the forest on fire!`,'bad');mem(g,'I set the trees on fire.');g.brk.t=Math.min(g.brk.t,40)}}break}
+  for(let i=0;i<6;i++)g.n[i]=cl(g.n[i])}
+function finish(g,ok){const a=g.act;if(a<0)return;
+  if(ok&&!g.failed)complete(g,a);
+  const R=(wb(g)-g.w0)*10+g.bonus;
+  if(!g.brk&&!g.noLearn){if(g.forced){if(!g.failed)learn(g.net,g.x0,a,.8,g.o0);else if(g.cmd&&g.cmd.act==a)g.cmd=null}
+    else{learn(g.net,g.x0,a,R-g.avgR,g.o0);g.avgR=g.avgR*.95+R*.05}}
+  g.lastX=g.x0;g.lastO=g.o0;g.lastA=a;g.act=-1;g.rk=null}
+const abort=g=>{g.act=-1;g.rk=null};
+function convert(o,ti,by){const old=G.tribes[o.tribe],T=G.tribes[ti];o.tribe=ti;o.tr.faith=.45;o.cmd=null;o.role=null;o.spyFor=-1;o.exposed=false;o.hue=(T.hue+rnd()*16+360)%360;
+  for(const k in o.rel)delete o.rel[k];o.rel[by.id]=.6;by.rel[o.id]=.5;abort(o);
+  addLog(`${o.name} left the ${old.name} and joined the ${T.name}!`,'good');mem(o,`${by.name} showed me the true sky.`);
+  verse(ti,`And ${o.name} of the ${old.name} heard ${by.name} preach, and forsook their god, and came to our shrine.`);
+  verse(old.i,`And ${o.name} was led astray by ${by.name} of the ${T.name}, and was lost to us.`)}
+function teachKid(g,o){const ks=Object.keys(SKN).sort((a,b)=>skl(g,b)-skl(g,a)),k=skl(g,ks[0])>0?ks[0]:null;
+  if(k)gainSk(o,k,Math.max(1,Math.round(skl(g,k)*.15)));
+  for(const M of['A','B'])g.net[M].forEach((row,j)=>row.forEach((w,i)=>{if(Math.random()<.15)o.net[M][j][i]+=.25*(w-o.net[M][j][i])}));
+  say(g,fill(pick(L.teach),{t:o.name,s:k?SKN[k]:'living'}));mem(o,`${g.name} taught me ${k?SKN[k]:'how to live'}.`);o.rel[g.id]=clr(rel(o,g)+.1);g.rel[o.id]=clr(rel(g,o)+.05);
+  if(k&&isElder(g)&&Math.random()<.35)addLog(`Old ${g.name} taught ${o.name} the art of ${SKN[k]}.`,'good',g.tribe)}
+function gainSk(g,k,v=1){if(!g.sk)g.sk={f:0,c:0,b:0,h:0,m:0};const b=lvl(g,k);g.sk[k]=(g.sk[k]||0)+v;const a=lvl(g,k);if(a>b&&a>=3){mem(g,`I became a master of ${SKN[k]}.`);if(a==5)addLog(`${g.name} is now the greatest at ${SKN[k]} among the ${TR(g).name}.`,'good',g.tribe)}}
+function converse(g,o){if(!isEnemy(g,o)&&isBaby(o)&&!isBaby(g)&&g.age>ADULT*3&&Math.random()<.7){teachKid(g,o);return}
+  const k=(g.tr.kind+o.tr.kind)/2,ag=(g.tr.agg+o.tr.agg)/2,st=(g.n[5]+o.n[5])/2,foe=isEnemy(g,o);
+  if(g.role=='prophet'){if(!foe){o.tr.faith=cl(o.tr.faith+.06);o.n[5]=cl(o.n[5]-.05);say(g,fill(pick(L.preach),{t:o.name}));if(o.spyFor>=0&&!o.exposed&&Math.random()<.3)expose(o,`the prophet ${g.name} saw through them`);return}
+    say(g,fill(pick(L.convertA),{t:o.name}));if(Math.random()<(1-o.tr.faith)*.35+g.tr.kind*.08&&o.role!='prophet'){convert(o,g.tribe,g);return}
+    if(o.spyFor<0&&o.role!='prophet'&&Math.random()<(1-o.tr.faith)*.25*(TR(g).pers==='trickster'?2:1)){recruit(o,g.tribe);return}
+    o.rel[g.id]=clr(rel(o,g)-.1);say(o,pick(L.enemy));return}
+  if(g.role=='heretic'&&!foe&&o.role!='prophet'){o.tr.faith=cl(o.tr.faith-.04);say(g,fill(pick(L.doubt),{t:o.name}));return}
+  if(Math.random()<ag*.4+st*.4-k*.3+(foe?.12:0)){g.rel[o.id]=clr(rel(g,o)-.15);o.rel[g.id]=clr(rel(o,g)-.18);g.n[5]=cl(g.n[5]+.06);o.n[5]=cl(o.n[5]+.08);
+    say(g,foe?pick(L.enemy):fill(pick(L.argue),{t:o.name}));mem(o,`${g.name} picked a fight with me.`);
+    if(rel(g,o)<-.5&&Math.random()<g.tr.agg*.6){addLog(`${g.name}'s argument with ${o.name} turned into a brawl!`,'bad');g.pt={k:'g',id:o.id};abort(g);start(g,FIGHT,false)}}
+  else{g.rel[o.id]=clr(rel(g,o)+.08+k*.06);o.rel[g.id]=clr(rel(o,g)+.07+k*.06);say(g,fill(pick(L.chat),{t:o.name}))}}
+function move(o,tx,ty,base){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy)||1,t=G.tile[idx(Math.floor(o.x),Math.floor(o.y))];
+  const sp=Math.min(d,base*(t==WATER?.45:t==STONE?.6:1));o.x=Math.max(.2,Math.min(W-.2,o.x+dx/d*sp));o.y=Math.max(.2,Math.min(H-.2,o.y+dy/d*sp));if(Math.abs(dx)>.05)o.fx=dx>0?1:-1}
+function actTick(g){
+  if(g.act<0){decide(g);return}
+  g.timer++;const ref=getRef(g);
+  if(g.rk&&(!ref||ref.dead)){finish(g,false);return}
+  if(ref){g.tx=ref.x;g.ty=ref.y;if(g.act==FIGHT&&dist(g,ref)>14){finish(g,false);return}}
+  if(Math.hypot(g.tx-g.x,g.ty-g.y)>g.rad){
+    move(g,g.tx,g.ty,.14*(1-.45*g.n[2])*(isBaby(g)?.8:1)*(g.act==FLEE?1.5:1)*(g.brk&&g.brk.type=='berserk'?1.3:1));
+    if(g.timer>(W>40?520:350)){STAT.to[g.act]++;g.bonus-=.5;finish(g,false)}return}
+  g.work++;
+  if(g.failed){finish(g,true);return}
+  switch(g.act){
+    case SLEEP:g.n[2]=cl(g.n[2]-.012*(shelter(g)>.5?1.6:1));g.n[5]=cl(g.n[5]-.001);if(g.n[2]<.03&&!g.brk)g.work=g.dur;break;
+    case TALK:if(!ref)break;g.n[3]=cl(g.n[3]-.012);ref.n[3]=cl(ref.n[3]-.008);if(g.work==1)converse(g,ref);break;
+    case PRAY:g.n[5]=cl(g.n[5]-.01);break;
+    case FIGHT:if(g.work%8==1){if(g.rk=='s')razeHit(g,ref);else hit(g,ref)}if(g.timer>(g.rk=='s'?900:500))finish(g,false);return}
+  if(g.act>=0&&g.work>=g.dur)finish(g,true)}
+
+// ---------- combat & death ----------
+function hit(a,v){if(!v||v.dead||dist(a,v)>1.4)return;
+  const dmg=a.atk*(.7+Math.random()*.6)*(a.n?1-.4*a.n[2]:1)*(a.n&&isBaby(a)?.4:1)*(a.n&&TR(a).tech.tools?1.35:1)*(a.n?1+.08*lvl(a,'h'):1)*(v.n&&a.n&&isEnemy(a,v)&&dist(v,shrineOf(v.tribe))<5?.5:1);v.hp-=dmg;
+  FX.push({k:'hit',x:v.x,y:v.y,t:performance.now()});
+  if(v.n){v.n[5]=cl(v.n[5]+.05);v.hurt=a.n?`killed by ${a.name}`:a.dog?`killed by ${a.name}, a dog of the ${(G.tribes[a.tame]||{name:'wild'}).name}`:`killed by a ${a.kind}`;if(a.n)v.rel[a.id]=clr(rel(v,a)-.2);
+    const foe=isEnemy(a,v)&&!truce(),lethal=!a.n||(a.brk&&a.brk.type=='berserk'&&foe)||(a.cmd&&a.cmd.act==FIGHT&&((a.cmd.tid==v.id&&(foe||!isEnemy(a,v)))||(a.cmd.war&&foe&&Math.random()<.5)))||(rel(a,v)<-.8&&a.tr.agg>.8)||(foe&&(a.tr.agg>.8||(hasLaw(a,'war')&&a.tr.agg>.45&&Math.random()<.5)));
+    const mercy=lethal&&a.n&&foe&&!a.brk&&Math.random()<.6;
+    if((!lethal||mercy)&&v.hp<v.maxHp*.3){v.hp=Math.max(v.hp,1);if(a.act==FIGHT){a.bonus+=1;finish(a,false)}abort(v);v.pt={k:'g',id:a.id};start(v,FLEE,false);
+      say(v,'I give up!');mem(v,`${a.name} beat me up.`);mem(a,`I beat up ${v.name}.`);addLog(`${a.name} beat up ${v.name}.`,'bad');return}
+    if(v.hp<=0)die(v,v.hurt,a);else react(v,a)}
+  else if(v.hp<=0)killMob(v,a)}
+function react(v,a){if(v.dead||v.brk||v.act==FLEE||(v.act==FIGHT&&v.rid==a.id))return;
+  const courage=(v.tr.brave+v.tr.agg)/2+(v.hp/v.maxHp-.5)*.4-(isBaby(v)?.6:0);
+  abort(v);v.pt={k:a.n?'g':'m',id:a.id};start(v,courage>.5?FIGHT:FLEE,false);
+  for(const o of G.glims){if(o===v||o===a||o.brk||o.act==FIGHT||isBaby(o)||dist(o,v)>5)continue;
+    const side=a.n?(rel(o,v)>rel(o,a)+.3||(isEnemy(o,a)&&!isEnemy(o,v))):true;
+    if(side&&(o.tr.brave+o.tr.agg)/2+rel(o,v)*.3>.45&&Math.random()<.5){abort(o);o.pt={k:a.n?'g':'m',id:a.id};start(o,FIGHT,false);say(o,`I've got you, ${v.name}!`)}}}
+function killMob(m,k){G.mobs=G.mobs.filter(o=>o!==m);m.dead=true;FX.push({k:'puff',x:m.x,y:m.y,t:performance.now()});
+  if(m.dog){addLog(`${m.name}, the dog of the ${(G.tribes[m.tame]||{name:'wild'}).name}, was killed.`,'death');return}
+  if(k&&k.n){k.kills++;gainSk(k,'h',2);if(k.act==FIGHT)k.bonus+=2.5;k.n[5]=cl(k.n[5]-.1);mem(k,`I slew a ${m.kind}.`);addLog(`${k.name} slew a ${m.kind}!`,'good');addTP(k,'tower',1)}
+  else addLog(`A ${m.kind} was destroyed.`,'good')}
+function die(g,cause,killer){if(g.dead)return;g.dead=true;if(STAT.c&&g.tribe===0){const c=String(cause),k=/killed by a /.test(c)?c:killer&&killer.n?(killer.tribe===g.tribe?'kin':'enemy'):/smitten by the sky/.test(c)?'own god':/smitten/.test(c)?'enemy god':/shot/.test(c)?'tower':c.replace(/ from .*|of the .*| by the .*/,'').trim();STAT.c[k]=(STAT.c[k]||0)+1}G.glims=G.glims.filter(o=>o!==g);G.deaths++;const T=TR(g);
+  G.graves.push({name:g.name,gen:g.gen,age:Math.floor(g.age/DAY),cause,day:dayNum(),tribe:g.tribe});if(G.graves.length>40)G.graves.shift();
+  addLog(`${g.name}${multiT()?` of the ${T.name}`:''} died: ${cause}.`,'death');FX.push({k:'puff',x:g.x,y:g.y,t:performance.now()});
+  if(killer&&killer.n&&isEnemy(g,killer))T.grudge=killer.tribe;
+  if(g.role=='prophet'){const eh=(killer&&killer.n&&isEnemy(g,killer))||(g.smitBy!=null&&g.smitBy!==g.tribe&&/smitten/.test(cause));
+    if(eh)martyr(g,killer);else if(/old age/.test(cause))saint(g,false);else verse(g.tribe,`And the prophet ${g.name} was taken from us, ${cause}. Their words remain.`)}
+  else if(killer&&killer.n&&isEnemy(g,killer))verse(g.tribe,`${g.name} was slain by ${killer.name} of the ${TR(killer).name}. Remember them.`);
+  for(const o of G.glims){const r=rel(o,g);if(r>.2){o.n[5]=cl(o.n[5]+.3*r);mem(o,`${g.name} died. I miss them.`);
+      if(killer&&killer.n&&killer!==o)o.rel[killer.id]=clr(rel(o,killer)-.4*r-.1)}
+    delete o.rel[g.id]}
+  if(killer&&killer.n&&!killer.dead){killer.kills++;gainSk(killer,'h');if(killer.act==FIGHT)killer.bonus+=(killer.tr.agg-.5)*2+(isEnemy(g,killer)?1:0);mem(killer,`I killed ${g.name}.`);killer.n[5]=cl(killer.n[5]+.15*(1-killer.tr.agg))}
+  if(sel===g.id)sel=null}
+function snap(g){const r=Math.random();let type;
+  if(g.tr.agg>.55&&r<.6)type='berserk';else if(r<.25)type='binge';else if(r<.5&&g.tr.agg>.3)type='fire';else if(r<.75)type='wander';else type='sulk';
+  if(type=='binge'){const o=nearest(G.glims,g,6,o=>o.food>0);let extra='';if(o){o.food=0;o.rel[g.id]=clr(rel(o,g)-.4);extra=`, even ${o.name}'s`}
+    g.n[0]=0;g.food=0;g.n[5]=cl(g.n[5]-.3);addLog(`${g.name} snapped and ate all the food${extra}.`,'bad');say(g,'Mine. All mine.');if(hasLaw(g,'share'))sin(g,'hoarded all the food');return}
+  const T={berserk:[FIGHT,260,'went berserk!','RAAAH!'],fire:[WANDER,300,'snapped and wants to watch the forest burn.','Burn. It all burns.'],
+    wander:[WANDER,300,'wandered off in a daze.','Where am I...'],sulk:[SLEEP,200,"is sulking and won't move.",'Leave me alone.']}[type];
+  g.brk={type,act:T[0],t:T[1]};abort(g);addLog(`${g.name} ${T[2]}`,'bad');say(g,T[3]);mem(g,'Something in me snapped.');
+  if(type=='berserk'&&g.tribe===mySeat)banner(`${g.name} went berserk!`)}
+function needs(g){const n=g.n,sh=shelter(g),slp=g.act==SLEEP&&g.work>0;
+  n[0]+=.0015*(isBaby(g)?1.2:1);n[1]+=.0018*(G.rain>0?.4:1);if(!slp)n[2]+=.0013*(night()?1.5:1);
+  n[3]+=nearest(G.glims,g,2.5,o=>rel(g,o)>-.2)?-.0018:.001;n[4]+=(temp()*(1-sh)-n[4])*.006;
+  let bad=0;for(let i=0;i<5;i++)if(n[i]>.8)bad++;
+  n[5]+=.0004+.0012*bad+(g.sick?.001:0)+(g.fear>.5?.0005:0)-(bad==0&&n[3]<.5?.0006:0);
+  for(let i=0;i<6;i++)n[i]=cl(n[i]);
+  let sev=0;for(const i of[0,1,4])if(n[i]>.95){sev++;g.hurt=['starvation','thirst','','','freezing'][i]}
+  if(n[2]>.97&&g.act!=SLEEP&&!g.brk){abort(g);start(g,SLEEP,true);g.thought='Passed out from exhaustion';say(g,'zzz...')}
+  if(sev)g.hp-=.011*sev*g.maxHp/20;
+  const med=TR(g).tech.med;
+  if(g.sick>0){g.sick-=med?3:1;g.hp-=.012;g.hurt='sickness';if(g.sick<=0&&g.hp>0)addTP(g,'med',3);
+    if(Math.random()<.004){const o=nearest(G.glims,g,1.5,o=>!o.sick);if(o){o.sick=500;addLog(`${o.name} caught the shivers from ${g.name}.`,'bad')}}}
+  if(!sev&&!g.sick&&n[0]<.8&&n[1]<.8)g.hp=Math.min(g.maxHp,g.hp+.012*(med?1.5:1));
+  if(onFire(g)){g.hp-=.18;g.hurt='burned alive';n[5]=cl(n[5]+.01);if(g.act!=FLEE&&!g.brk){abort(g);start(g,FLEE,false)}}
+  g.fear*=.998;g.age++;if(g.mateCd>0)g.mateCd--;
+  if(g.brk&&--g.brk.t<=0){addLog(`${g.name} came back to their senses.`);g.brk=null;n[5]=cl(n[5]-.35);abort(g)}
+  else if(!g.brk&&n[5]>.85&&!isBaby(g)&&Math.random()<.003)snap(g);
+  if(g.hp<=0)die(g,g.hurt||'neglect');else if(g.age>g.life)die(g,'old age, peacefully')}
+
+// ---------- monsters, eggs, world ----------
+function edgePoint(){const s=Math.floor(Math.random()*4);return s==0?{x:.5,y:Math.random()*H}:s==1?{x:W-.5,y:Math.random()*H}:s==2?{x:Math.random()*W,y:.5}:{x:Math.random()*W,y:H-.5}}
+function spawnMob(kind,p){const hol=kind=='hollow';G.mobs.push({id:G.nextId++,kind,x:Math.max(.3,Math.min(W-.3,p.x+rnd())),y:Math.max(.3,Math.min(H-.3,p.y+rnd())),
+  hp:hol?22:10,max:hol?22:10,atk:(hol?2.6:1.5)+Math.min(dayNum(),40)*.02,sp:hol?.08:.11,cd:0,life:700,fx:1})}
+const dogsOf=ti=>G.mobs.filter(m=>m.tame===ti).length;
+function tame(m,tm){const T=TR(tm);Object.assign(m,{tame:tm.tribe,dog:true,hp:16,max:16,atk:2.6,life:1e9,age:0,sp:.13,owner:tm.id,name:pick(DOGN)});
+  addLog(`${tm.name} tamed a wounded wolf. The ${T.name} have a dog named ${m.name}!`,'good');verse(tm.tribe,`And ${tm.name} spared a wounded wolf and fed it, and it stayed, and they called it ${m.name}.`);mem(tm,`I tamed a wolf. I named it ${m.name}.`);say(tm,'Good dog...')}
+function dogTick(m){m.cd--;m.age=(m.age||0)+1;const T=G.tribes[m.tame];
+  if(m.age>9000||!T||!T.alive){G.mobs=G.mobs.filter(o=>o!==m);if(T)addLog(`${m.name}, the old dog of the ${T.name}, died peacefully.`,'death');return}
+  if(m.hp<m.max&&m.age%20==0)m.hp=Math.min(m.max,m.hp+1);
+  const home=shrineOf(m.tame),own=G.glims.filter(g=>g.tribe===m.tame);
+  let t=nearest(G.mobs,m,7,o=>o!==m&&(isWild(o)||(!truce()&&isEnemyT(o.tame,m.tame))));
+  if(!t&&!truce())t=nearest(G.glims,m,6,o=>isEnemyT(o.tribe,m.tame)&&(o.act==FIGHT||dist(o,home)<6));
+  if(t){if(dist(m,t)>.9)move(m,t.x,t.y,m.sp*1.2);else if(m.cd<=0){m.cd=12;hit(m,t)}return}
+  const owner=own.find(g=>g.id===m.owner)||nearest(own,m,99);if(owner)m.owner=owner.id;
+  const goal=night()||!owner?home:owner;if(dist(m,goal)>2.2)move(m,goal.x+.8,goal.y+.4,m.sp)}
+function mobTick(m){if(!isWild(m)){dogTick(m);return}m.life--;m.cd--;
+  if(m.hp<m.max*.35&&m.life>0){m.life=0;const tm=m.kind=='wolf'?nearest(G.glims,m,3.5,o=>!isBaby(o)&&o.tr.kind>.55&&dogsOf(o.tribe)<3):null;
+    if(tm&&Math.random()<.4){tame(m,tm);return}addLog(`A wounded ${m.kind} turns to flee.`,'good')}
+  if(m.life<=0){const e=m.x<W/2?{x:-1,y:m.y}:{x:W+1,y:m.y};move(m,e.x,e.y,m.sp);if(m.x<.4||m.x>W-.4)G.mobs=G.mobs.filter(o=>o!==m);return}
+  const t=nearest(G.glims,m,12);
+  if(!t){move(m,W/2,H/2,m.sp*.5);return}
+  if(dist(m,t)>.9)move(m,t.x,t.y,m.sp);else if(m.cd<=0){m.cd=14;hit(m,t)}}
+function ignite(i){const t=G.tile[i];if(t==WATER||t==STONE||t==BURNT||G.burn[i]>0)return;G.burn[i]=1;G.fires.push(i)}
+function towerShot(st){const T=G.tribes[st.tribe];let t=nearest(G.mobs,st,3.5,o=>isWild(o)||isEnemyT(o.tame,st.tribe));
+  if(!t)t=nearest(G.glims,st,3,o=>isEnemyT(st.tribe,o.tribe));if(!t)return;
+  FX.push({k:'arrow',x:st.x,y:st.y,x2:t.x,y2:t.y,t:performance.now()});t.hp-=3;
+  if(t.n){t.hurt=`shot from a ${T.name} watchtower`;t.n[5]=cl(t.n[5]+.05);if(t.hp<=0)die(t,t.hurt)}else if(t.hp<=0)killMob(t,null)}
+function setWatch(on){for(const g of G.glims)g.guard=false;if(!on)return;
+  for(const T of G.tribes){if(!T.alive)continue;const c=G.glims.filter(g=>g.tribe===T.i&&!isBaby(g)&&!g.brk&&!g.sick&&g.tr.brave>.45&&g.n[2]<.75&&g.hp>g.maxHp*.6).sort((a,b)=>b.tr.brave-a.tr.brave);
+    const n=Math.min(c.length,1+Math.floor(popOf(T.i)/8));c.slice(0,n).forEach(g=>{g.guard=true;mem(g,'I kept the night watch.')});
+    if(n)addLog(`${c.slice(0,n).map(g=>g.name).join(' and ')} keep${n>1?'':'s'} watch tonight.`,'',T.i)}}
+function watchTick(){if(!night())return;for(const g of G.glims){if(!g.guard||(g.alarmT||0)>G.tick)continue;
+  const home=shrineOf(g.tribe),t=nearest(G.mobs,g,7,isWild)||(truce()?null:nearest(G.glims,g,6,o=>isEnemy(g,o)&&(o.act==FIGHT||dist(o,home)<7)));if(t)alarm(g,t)}}
+function alarm(g,t){g.alarmT=G.tick+400;const T=TR(g);say(g,t.n?'Enemies! Wake up!':'Wolves! To arms!');addLog(`${g.name} sounds the alarm!`,'bad',g.tribe);FX.push({k:'ring',x:g.x,y:g.y,t:performance.now()});
+  for(const o of G.glims){if(o.tribe!==g.tribe||dist(o,g)>12||o.brk)continue;if(o!==g&&o.act==FIGHT)continue;abort(o);o.pt={k:t.n?'g':'m',id:t.id};
+    if(isBaby(o)){start(o,FLEE,false);continue}start(o,o===g||(o.tr.brave+o.tr.agg)/2>.35?FIGHT:FLEE,false)}
+  mem(g,'I woke everyone when danger came.');g.tr.faith=cl(g.tr.faith+.02)}
+function recordHist(){if(!G.hist)G.hist=[];G.hist.push({d:dayNum(),p:G.tribes.map(T=>popOf(T.i)),f:G.tribes.map(T=>{const m=G.glims.filter(g=>g.tribe===T.i);return m.length?Math.round(m.reduce((a,g)=>a+g.tr.faith,0)/m.length*100):0}),x:G.deaths-(G.lastDeaths||0)});
+  G.lastDeaths=G.deaths;if(G.hist.length>400)G.hist.splice(0,G.hist.length-400)}
+function daily(){recordHist();
+  for(const T of G.tribes){if(!T.alive)continue;const mine=G.glims.filter(g=>g.tribe===T.i);
+    const tw=templeOf(T.i);T.mana=Math.min(MANA,T.mana+1+mine.filter(g=>g.tr.faith>.5).length*.8+ownS('saint',T.i).length+(tw&&tw.done?5:0));
+    if(T.tech.farm&&T.tech.tools&&!tw)placeTemple(T);
+    for(const g of mine){if(isBaby(g))continue;
+      if(g.role=='prophet'&&g.tr.faith<.6){g.role=null;addLog(`${g.name} lost the gift of prophecy.`,'bad')}
+      else if(!g.role&&g.tr.faith>.88&&mine.filter(o=>o.role=='prophet').length<(mine.length>10?2:1)){g.role='prophet';mem(g,'I became a prophet.');
+        addLog(`${g.name} hears the sky clearly and becomes a prophet.`,'good');verse(T.i,`On the ${ord(dayNum())} day a prophet arose among the ${T.name}: ${g.name}, who heard the voice of the sky.`)}
+      else if(g.role=='heretic'&&g.tr.faith>.35){g.role=null;addLog(`${g.name} found their faith again.`,'good')}
+      else if(g.role!='heretic'&&g.role!='prophet'&&g.tr.faith<.15){g.role='heretic';mem(g,'I stopped believing.');
+        addLog(`${g.name} openly denies the god of the ${T.name}.`,'bad');verse(T.i,`And ${g.name} said in their heart: there is no god above the ${T.name}.`)}}
+    if(popOf(T.i)<3&&Math.random()<.5){const p=edgePoint(),w=newGlim(p.x,p.y,null,null,.3+Math.random()*.3,T.i);addLog(`A stranger named ${w.name} found the dwindling ${T.name} and stayed.`,'good')}
+    if(T.ctl==='ai')aiLaws(T.i)}
+  if(multiT())spyDaily()}
+function placeTemple(T){const s=shrineOf(T.i);let site=null;
+  for(let k=0;k<60&&!site;k++){const a=Math.random()*6.283,r=2.6+Math.random()*2.4,sx=Math.floor(s.x+Math.cos(a)*r),sy=Math.floor(s.y+Math.sin(a)*r);if(!inb(sx,sy))continue;const t=G.tile[idx(sx,sy)];
+    if((t==GRASS||t==BURNT)&&!G.burn[idx(sx,sy)]&&!G.structs.some(o=>Math.abs(o.x-sx-.5)<1.8&&Math.abs(o.y-sy-.5)<1.8))site={x:sx+.5,y:sy+.5}}
+  if(!site)return;G.structs.push({t:'temple',id:G.nextId++,tribe:T.i,x:site.x,y:site.y,prog:0,hp:0,done:false});
+  addLog(`The ${T.name} began building a great temple.`,'good');verse(T.i,`And the ${T.name} said: let us raise a house for the god, so high the sky can see it.`)}
+function finishTemple(tw){tw.done=true;tw.hp=120;const T=G.tribes[tw.tribe];addLog(`The ${T.name} finished their great temple!`,'good');banner(`The ${T.name} raised a great temple`);
+  verse(tw.tribe,`And the great temple of the ${T.name} was finished, and the god was pleased.`);for(const g of G.glims)if(g.tribe===tw.tribe)g.tr.faith=cl(g.tr.faith+.1);
+  for(const o of G.tribes)if(o!==T&&o.alive)verse(o.i,`And the ${T.name} raised a temple to their false god.`)}
+function destroyTemple(s,by){G.structs=G.structs.filter(o=>o!==s);const T=G.tribes[s.tribe];addLog(`The great temple of the ${T.name} has fallen!`,'death');banner(`The temple of the ${T.name} fell`);
+  verse(s.tribe,`And the great temple was cast down${by&&by.n?` by ${by.name} of the ${TR(by).name}`:''}, and the people wept.`);if(by&&by.n)verse(by.tribe,`And ${by.name} brought down the temple of the ${T.name}.`);
+  for(const g of G.glims)if(g.tribe===s.tribe){g.n[5]=cl(g.n[5]+.3);g.tr.faith=cl(g.tr.faith-.08)}}
+function razeHit(g,s){if(!s||dist(g,s)>1.9)return;s.hp-=g.atk*(TR(g).tech.tools?1.35:1);FX.push({k:'hit',x:s.x,y:s.y-.4,t:performance.now()});if(s.hp<=0){destroyTemple(s,g);finish(g,false)}}
+function saint(g,mart){const T=TR(g),s=shrineOf(g.tribe);
+  if(!mart){addLog(`${g.name} passed in peace and is remembered as a saint.`,'good');verse(g.tribe,`And ${g.name}, prophet of the ${T.name}, slept with the ancestors and was made a saint.`)}
+  const st=ownS('saint',g.tribe);if(st.length>=4)G.structs=G.structs.filter(o=>o!==st[0]);let site=null;
+  for(let k=0;k<40&&!site;k++){const a=Math.random()*6.283,r=1.6+Math.random()*1.6,sx=Math.floor(s.x+Math.cos(a)*r),sy=Math.floor(s.y+Math.sin(a)*r);if(!inb(sx,sy))continue;const t=G.tile[idx(sx,sy)];
+    if((t==GRASS||t==BURNT||t==BERRY)&&!G.structs.some(o=>Math.abs(o.x-sx-.5)<1&&Math.abs(o.y-sy-.5)<1))site={x:sx+.5,y:sy+.5}}
+  if(site)G.structs.push({t:'saint',x:site.x,y:site.y,tribe:g.tribe,name:g.name,martyr:!!mart})}
+function martyr(g,killer){const T=TR(g),kt=killer&&killer.n?killer.tribe:g.smitBy,K=G.tribes[kt];saint(g,true);
+  addLog(`${g.name} died a martyr! The ${T.name} burn with holy anger.`,'death');if(g.tribe===mySeat)banner(`${g.name} died a martyr`);
+  verse(g.tribe,`And the prophet ${g.name} was slain by the ${K?K.name:'enemy'}, and became a martyr. Their blood cries out from the ground.`);T.grudge=kt;
+  for(const o of G.glims)if(o.tribe===g.tribe){o.tr.faith=cl(o.tr.faith+.1);o.tr.agg=cl(o.tr.agg+.05);for(const e of G.glims)if(e.tribe===kt)o.rel[e.id]=clr(rel(o,e)-.3)}}
+function recruit(o,ti){o.spyFor=ti;o.exposed=false;mem(o,`I made a secret promise to the ${G.tribes[ti].name}.`);addLog(`${o.name} of the ${TR(o).name} secretly turned and now spies for you.`,'good',ti)}
+function expose(o,why){if(o.spyFor<0)return;o.exposed=true;const S=G.tribes[o.spyFor];addLog(`${o.name} was caught spying for the ${S.name}: ${why}!`,'bad');
+  verse(o.tribe,`And ${o.name} was found to be a traitor, a servant of the ${S.name}.`);for(const g of G.glims)if(g.tribe===o.tribe&&g!==o){g.rel[o.id]=-.7;o.rel[g.id]=clr(rel(o,g)-.3)}say(o,'They know!')}
+function defect(g){const old=TR(g),S=G.tribes[g.spyFor];if(!S)return;g.tribe=S.i;g.spyFor=-1;g.exposed=false;g.role=null;g.cmd=null;g.tr.faith=.5;g.hue=(S.hue+rnd()*16+360)%360;
+  for(const k in g.rel)delete g.rel[k];abort(g);addLog(`The traitor ${g.name} ran off to join the ${S.name}.`,'bad');verse(S.i,`And ${g.name}, who had served us in secret among the ${old.name}, came home to our shrine.`)}
+function sabotage(g){const T=TR(g),r=Math.random();let what;
+  if(r<.35){const h=pick(ownS('hut',g.tribe).concat(ownS('fire',g.tribe)));if(!h)return;ignite(idx(Math.floor(h.x),Math.floor(h.y)));what='set fire to a hut';addLog(`Fire broke out among the huts of the ${T.name}!`,'bad')}
+  else if(r<.7){const s=shrineOf(g.tribe);let n=0;for(let i=0;i<N;i++)if(G.tile[i]==BERRY&&G.food[i]>0&&dist(tileC(i),s)<5){G.food[i]=0;n++}if(!n)return;what='spoiled the berries';addLog(`The berries by the ${T.name} shrine rotted overnight.`,'bad')}
+  else{const foe=G.glims.some(o=>o.tribe===g.spyFor&&o.act==FIGHT&&dist(o,g)<10),v=nearest(G.glims,g,6,o=>o.tribe===g.tribe);if(!foe||!v)return;
+    addLog(`${g.name} turned on the ${T.name} in the middle of battle!`,'bad');defect(g);g.pt={k:'g',id:v.id};start(g,FIGHT,false);return}
+  addLog(`Your spy ${g.name} ${what}.`,'good',g.spyFor);const w=nearest(G.glims,g,4,o=>o.tribe===g.tribe&&!isBaby(o));if(w&&Math.random()<.5)expose(g,`${w.name} caught them in the act`)}
+function spyDaily(){for(const g of[...G.glims]){if(isBaby(g)||g.role=='prophet')continue;
+    if(g.spyFor>=0){const S=G.tribes[g.spyFor],T=TR(g);if(!S||!S.alive||g.spyFor===g.tribe){g.spyFor=-1;continue}
+      if(g.exposed){if(Math.random()<.5)defect(g);continue}
+      const steal=Math.min(3,T.mana);T.mana-=steal;S.mana=Math.min(MANA,S.mana+steal);if(steal>=1)addLog(`Your spy ${g.name} stole ${Math.round(steal)} faith from the ${T.name}.`,'good',g.spyFor)}
+    else if(g.tr.faith<.2){const e=nearest(G.glims,g,10,o=>isEnemy(g,o)&&rel(g,o)>-.3);if(e&&Math.random()<.06*(TR(e).pers==='trickster'?2:1))recruit(g,e.tribe)}}
+  for(const T of G.tribes)if(T.ctl==='ai'&&T.pers==='trickster'&&T.alive&&Math.random()<.25){const c=G.glims.filter(g=>isEnemyT(T.i,g.tribe)&&g.spyFor<0&&g.role!='prophet'&&!isBaby(g)&&g.tr.faith<.45);if(c.length)recruit(pick(c),T.i)}}
+function checkElim(){if(!multiT())return;
+  for(const T of G.tribes){if(!T.alive||popOf(T.i))continue;T.alive=false;addLog(`The ${T.name} are no more.`,'death');banner(`The ${T.name} have fallen`);
+    for(const o of G.tribes)if(o!==T)verse(o.i,`And the ${T.name} were wiped from the earth, and their shrine stood empty.`)}
+  if(G.winner==-1){const teams=new Set(G.tribes.filter(T=>T.alive).map(T=>T.team));
+    if(teams.size<=1){G.winner=teams.size?[...teams][0]:-2;const names=G.tribes.filter(T=>T.alive).map(T=>T.name).join(' and ');
+      addLog(G.winner>=0?`The ${names} rule the world.`:'Every tribe has perished.',G.winner>=0?'good':'death');
+      for(const T of G.tribes)verse(T.i,G.winner===T.team?`And the ${T.name} stood alone beneath the sky, and their god was the only god.`:`And the world fell silent.`);logDirty=true}}}
+function world(){
+  G.tick++;for(const k of['rain','cold','blight','eclipse'])if(G[k]>0)G[k]--;
+  const s=season();if(s!=G.lastSeason){G.lastSeason=s;dirty=true;addLog(`${SEASONS[s]} has come.`,s==3?'bad':'good');banner(`${SEASONS[s]} has come`)}
+  {const tt=G.tick%DAY;if(tt===Math.floor(DAY*.79))setWatch(true);else if(tt===Math.floor(DAY*.22))setWatch(false)}if(G.tick%10===0)watchTick();
+  if(G.tick%DAY===0){daily();if(dayNum()===TRUCE+1&&G.tribes.length>1){addLog('The truce is over.','bad');banner('The truce is over')}}
+  if(G.tick%20===0){for(const st of G.structs)if(st.t=='tower')towerShot(st);G.tribes.forEach((T,i)=>{if(T.ctl==='ai'&&T.alive)aiGod(i)})}
+  if(G.tick%50===0)checkElim();
+  if(G.tick%60===30&&multiT())for(const g of[...G.glims])if(g.spyFor>=0&&!g.exposed&&!isBaby(g)&&Math.random()<.08)sabotage(g);
+  for(let k=G.fires.length-1;k>=0;k--){const i=G.fires[k];G.burn[i]-=G.rain>0?.03:.0035;
+    if(G.burn[i]<=0){G.burn[i]=0;G.fires.splice(k,1);G.tile[i]=BURNT;G.food[i]=0;G.wood[i]=0;G.regrow[i]=1200+Math.random()*1500;dirty=true;continue}
+    if(G.rain>0)continue;const x=i%W,y=Math.floor(i/W);
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=idx(nx,ny),t=G.tile[j];
+      const p=t==FOREST?.012:t==BERRY?.008:t==GRASS?(s==1?.004:.0015):0;if(p&&!G.burn[j]&&Math.random()<p*(s==3?.3:1))ignite(j)}
+    for(const e of G.eggs)if(Math.floor(e.x)==x&&Math.floor(e.y)==y&&!e.gone){e.gone=true;addLog('An egg was lost in the fire.','death')}}
+  G.eggs=G.eggs.filter(e=>!e.gone);
+  for(const st of[...G.structs]){if(st.t=='shrine'||st.t=='temple'||st.t=='saint'||st.t=='tower')continue;const i=idx(Math.floor(st.x),Math.floor(st.y));
+    if(G.burn[i]>0){G.structs=G.structs.filter(o=>o!==st);addLog(`A ${SNAME[st.t]} burned down.`,'bad')}
+    else if(st.t=='fire'&&G.rain<=0&&Math.random()<.00003*G.chaos*(s==1?3:1)){const j=idx(Math.floor(st.x)+pick([-1,1]),Math.floor(st.y)+pick([-1,0,1]));
+      if(j>=0&&j<N&&G.tile[j]!=WATER){ignite(j);if(G.burn[j]>0)addLog('Sparks from a campfire caught the grass!','bad')}}}
+  if(G.tick%25==0)for(let i=0;i<N;i++){const t=G.tile[i];
+    if(t==BERRY&&G.blight<=0&&G.food[i]<3)G.food[i]=Math.min(3,G.food[i]+.12*(G.rain>0?2:1)*(s==3?.5:1));
+    else if(t==BURNT&&(G.regrow[i]-=25)<=0){G.tile[i]=GRASS;dirty=true}
+    else if(t==FOREST&&s!=3&&G.wood[i]<3){const w=Math.ceil(G.wood[i]);G.wood[i]=Math.min(3,G.wood[i]+.04);if(Math.ceil(G.wood[i])!=w)dirty=true}
+    else if(t==GRASS&&s<2&&!G.burn[i]){const r=Math.random();if(r<.002){const x=i%W,y=Math.floor(i/W),nb=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>inb(x+a,y+b)&&G.tile[idx(x+a,y+b)]==FOREST);
+        if(nb&&!G.structs.some(st=>Math.floor(st.x)==x&&Math.floor(st.y)==y)){G.tile[i]=FOREST;G.wood[i]=1;dirty=true}}
+      else if(r>.9993){G.tile[i]=BERRY;G.food[i]=1;dirty=true}}}
+  for(const e of[...G.eggs])if(G.tick>=e.hatch){G.eggs=G.eggs.filter(o=>o!==e);const T=G.tribes[e.tribe];if(T&&T.alive!==false&&G.glims.filter(g=>g.tribe===e.tribe).length<capOf()){const b=newGlim(e.x,e.y,e.pa,e.pb,null,e.tribe);G.births++;
+      if(b.gen>(G.maxGen||1)){G.maxGen=b.gen;verse(b.tribe,`And ${b.name} was born, the first of the ${ord(b.gen)} generation.`)}
+      FX.push({k:'spark',x:e.x,y:e.y,t:performance.now()});addLog(`A baby named ${b.name} hatched (generation ${b.gen}).`,'good')}}
+  storyteller()}
+function storyteller(){
+  if(!G.glims.length&&!G.eggs.length){if(++G.empty==1)addLog('All life is gone. The world is silent.','death');return}G.empty=0;
+  if(G.tick<G.nextEvent)return;const c=G.chaos,pop=G.glims.length/G.tribes.length;
+  G.nextEvent=G.tick+Math.floor([1800,1100,520][c]*(.6+Math.random()*.8));
+  const good=[['wanderer',pop<3?8:pop<capOf()-2?2:0],['bounty',2],['rainstorm',1.5]];
+  const bad=[['raid',3],['wildfire',2],['plague',pop>3?1.5:0],['coldsnap',season()!=1?1.5:.3],['blight',1],['eclipse',1],['feud',pop>3?2:0]];
+  const list=c==0?good:good.concat(bad.map(([k,w])=>[k,w*c]));let r=Math.random()*list.reduce((a,b)=>a+b[1],0),ev=list[0][0];
+  for(const[k,w]of list){if((r-=w)<=0){ev=k;break}}event(ev)}
+function event(ev){const pop=G.glims.length;
+  switch(ev){
+    case 'raid':{const n=Math.min(5,Math.max(1,Math.floor(pop/(6*G.tribes.length))+Math.floor(Math.min(dayNum(),60)/20))),kind=dayNum()>8&&Math.random()<.4?'hollow':'wolf',p=edgePoint();
+      for(let k=0;k<n;k++)spawnMob(kind,p);const nm=kind=='wolf'?(n>1?'wolves':'wolf'):(n>1?'hollows':'hollow');
+      banner(`${n} ${nm} at the edge of the world!`);addLog(`${n} ${nm} came out of the dark.`,'bad');break}
+    case 'wildfire':{const i=nearestTile({x:Math.random()*W,y:Math.random()*H},[FOREST],60);if(i<0)return;ignite(i);const c=tileC(i);
+      FX.push({k:'bolt',x:c.x,y:c.y,t:performance.now()});banner('Lightning! The forest is burning.');addLog('Lightning struck the forest. Fire spreads.','bad');break}
+    case 'plague':{const g=pick(G.glims);g.sick=700;banner('A sickness is spreading');addLog(`${g.name} caught the shivers.`,'bad');break}
+    case 'coldsnap':G.cold=600;banner('A cold snap!');addLog('A bitter cold snap settles over the land.','bad');break;
+    case 'blight':G.blight=900;for(let i=0;i<N;i++)G.food[i]*=.3;banner('Blight withers the berries');addLog('A blight withers the berry bushes.','bad');break;
+    case 'eclipse':G.eclipse=300;for(const g of G.glims){g.n[5]=cl(g.n[5]+.2);g.tr.faith=cl(g.tr.faith+(g.tr.faith>.5?.05:-.05))}banner('The sun goes dark...');addLog('An eclipse. The believers pray harder; the doubters doubt.','bad');
+      G.tribes.forEach(T=>verse(T.i,'And the sun went dark at midday, and the people were afraid.'));break;
+    case 'feud':{const ad=G.glims.filter(g=>!isBaby(g));if(ad.length<2)return;const a=pick(ad),b=pick(ad.filter(o=>o!==a&&o.tribe===a.tribe));if(!b)return;
+      a.rel[b.id]=-.7;b.rel[a.id]=-.7;mem(a,`${b.name} is my enemy now.`);mem(b,`${a.name} accused me of stealing.`);addLog(`${a.name} accused ${b.name} of stealing berries. A feud begins.`,'bad');break}
+    case 'wanderer':{const al=G.tribes.filter(T=>T.alive).sort((a,b)=>popOf(a.i)-popOf(b.i));if(!al.length)return;const ti=al[0].i;if(popOf(ti)>=capOf())return;
+      const p=edgePoint(),g=newGlim(p.x,p.y,null,null,.05+Math.random()*.4,ti);addLog(`A stranger named ${g.name} wandered in${multiT()?` and joined the ${al[0].name}`:''}.`,'good');banner(`${g.name} has arrived`);break}
+    case 'bounty':for(let i=0;i<N;i++)if(G.tile[i]==BERRY)G.food[i]=3;addLog('The bushes are heavy with berries.','good');break;
+    case 'rainstorm':G.rain=350;addLog('Rain falls across the land.','good');break}}
+function step(){world();for(const g of[...G.glims]){if(g.dead)continue;needs(g);if(!g.dead)actTick(g)}for(const m of[...G.mobs])if(!m.dead)mobTick(m)}
+
+// ---------- the gods ----------
+const INTENTS=[
+  ['peace',['peace','calm*','stop','enough','truce']],
+  [FIGHT,['fight*','attack*','kill*','destroy*','murder*','smash*','punch*','war','raid*','conquer*','invade*','defend*']],
+  [FLEE,['run','flee','hide','escape','retreat']],
+  [MATE,['breed*','multiply','mate','reproduce','baby','babies','children','kids','fruitful']],
+  [BUILD,['build*','hut','huts','house*','home','shelter','tower*']],
+  [WARM,['warm*','campfire','heat']],
+  [CHOP,['wood','chop*','tree*','lumber']],
+  [FORAGE,['gather*','forage*','berr*','harvest*','collect*','plant*','farm*']],
+  [SHARE,['share*','give','help*','feed']],
+  [EAT,['eat*','food','hungry','feast']],
+  [DRINK,['drink*','water','thirst*']],
+  [SLEEP,['sleep*','rest*','nap','bed']],
+  [PRAY,['pray*','worship*','kneel','bow']],
+  [TALK,['talk*','friend*','social*','chat*','play*','love','hug*','preach*','convert*','spread*']],
+  [WANDER,['explore*','wander*','walk*','travel*']],
+  ['praise',['good','great','bravo','nice','well','yes','proud']],
+  ['scold',['bad','stupid','idiot','dumb','wrong','shame','naughty','no']]];
+const NEG=['dont',"don't",'not','never'],WARW=['enemy','enemies','unbelievers','heathens','infidels','them','rivals'];
+const QW=/^(how|who|what|why|are|do|does|is|where)\b/;
+function obeys(g,bonus){let p=cl(.15+.7*g.tr.faith-.25*g.tr.agg+.35*g.fear+bonus);if(g.brk)p*=.3;if(g.role=='heretic')p*=.4;return Math.random()<p}
+function refuse(g){g.tr.faith=cl(g.tr.faith-.01);return pick(g.tr.agg>.6?L.refAgg:g.tr.faith<.35?L.refLow:L.refMid)}
+function teach(g,v){const now=g.act>=0;learn(g.net,now?g.x0:g.lastX,now?g.act:g.lastA,v,now?g.o0:g.lastO);
+  g.tr.faith=cl(g.tr.faith+(v>0?.02:-.005));g.n[5]=cl(g.n[5]+(v>0?-.05:.05))}
+function mystic(g){if(g.tr.faith>.5){g.tr.faith=cl(g.tr.faith+.005);return pick(L.hi)}g.tr.faith=cl(g.tr.faith-.005);return pick(L.lo)}
+function bestRel(g,sign){let b=null,bs=-9;for(const o of G.glims){if(o===g||g.rel[o.id]==null)continue;const s=rel(g,o)*sign;if(s>bs){bs=s;b=o}}return b}
+function answer(g,low){
+  if(/(how|feel)/.test(low)){const w=g.n.indexOf(Math.max(...g.n));return `I feel ${moodName(mood(g)).toLowerCase()}.`+(g.n[w]>.5?` Mostly ${NEEDW[w]}.`:'')}
+  if(/(hate|enemy)/.test(low)){const f=bestRel(g,-1);return f&&rel(g,f)<-.1?`${f.name}. Don't tell them.`:'I hate no one.'}
+  if(/(love|friend|like)/.test(low)){const f=bestRel(g,1);return f&&rel(g,f)>.1?`${f.name}, of course.`:'Nobody... yet.'}
+  if(/(doing|up to)/.test(low))return g.act>=0?`I'm trying to ${ACTS[g.act]}.`:'Thinking.';
+  if(/(real|believe|exist)/.test(low))return g.tr.faith>.6?'You are everything.':g.tr.faith<.3?"I don't believe in you.":'Maybe you are...';
+  if(/(tribe|people|who are)/.test(low))return `I am of the ${TR(g).name}.`;
+  if(/(name)/.test(low))return `I am ${g.name}, generation ${g.gen}.`;
+  if(/(old|age)/.test(low))return `I am ${Math.floor(g.age/DAY)} days old.`;
+  if(/(why)/.test(low))return pick(['Because the berries told me.','Why does the sun go away?','I just do.']);
+  return mystic(g)}
+function command(g,a,victim,war){
+  if(a==FIGHT){if(victim===g)return{ok:false,rep:'Fight... myself?'};
+    if(victim&&rel(g,victim)>.4&&g.tr.faith<.85)return{ok:false,rep:`${victim.name} is my friend. Never!`};
+    if(victim&&g.tr.kind>.75&&Math.random()<.5)return{ok:false,rep:"I won't hurt anyone."}}
+  if(!obeys(g,0))return{ok:false,rep:refuse(g)};
+  g.cmd={act:a,once:a!=FIGHT,until:G.tick+(war?900:500),tid:victim?victim.id:0,war:!!war};if(g.act>=0)abort(g);g.tr.faith=cl(g.tr.faith+.01);
+  const an=ACTS[a];return{ok:true,rep:fill(pick(a==FIGHT&&victim?L.fightT:a==FIGHT&&war?L.war:g.tr.faith>.6?L.obeyHi:L.obeyMid),{a:an,A:an[0].toUpperCase()+an.slice(1),t:victim?victim.name:''})}}
+function makePeace(g,group){if(g.brk&&g.brk.type=='berserk')g.brk=null;g.tr.agg=cl(g.tr.agg-.06);if(g.act==FIGHT)abort(g);if(g.cmd&&g.cmd.act==FIGHT)g.cmd=null;
+  for(const o of group)if(o!==g)g.rel[o.id]=clr(rel(g,o)+.15)}
+function godSpeak(raw,tv,ti){
+  const text=String(raw).trim().slice(0,160);if(!text||!G)return;const T=G.tribes[ti],quiet=T.ctl==='ai';
+  const low=text.toLowerCase(),words=low.split(/[^a-z0-9']+/).filter(Boolean);
+  const has=kw=>words.some(w=>kw.endsWith('*')?w.startsWith(kw.slice(0,-1)):w==kw);
+  let intent=null;for(const[k,kws]of INTENTS)if(kws.some(has)){intent=k;break}
+  const neg=typeof intent=='number'&&words.some(w=>NEG.includes(w));
+  const named=G.glims.filter(g=>words.includes(g.name.toLowerCase()));
+  const mine=G.glims.filter(g=>g.tribe===ti);
+  let targets=tv=='all'?[...mine]:mine.filter(g=>String(g.id)==String(tv)),victim=null,war=false;
+  if(intent===FIGHT&&!neg&&named.length){victim=named.find(n=>!(targets.length==1&&targets[0]===n))||null;if(victim&&tv=='all')targets=mine.filter(g=>g!==victim)}
+  else if(named.some(n=>n.tribe===ti)&&tv=='all')targets=named.filter(n=>n.tribe===ti);
+  if(intent===FIGHT&&!victim&&!neg)war=multiT()&&(words.some(w=>WARW.includes(w))||G.tribes.some(o=>o!==T&&words.includes(o.name.toLowerCase())));
+  if(!targets.length){if(!quiet)addLog(`${godLabel(ti)} said “${text}”, but nobody is there to hear it.`,'lg-god');return}
+  if(!quiet)addLog(`${godLabel(ti)}, to ${targets.length>1&&targets.length==mine.length?'everyone':targets.map(t=>t.name).join(', ')}: “${text}”`,'lg-god');
+  const q=QW.test(low)||(text.endsWith('?')&&(intent===null||intent=='praise'||intent=='scold'));
+  let ok=0,no=0;const lines=[];
+  for(const g of targets){let rep;
+    if(q)rep=answer(g,low);
+    else if(intent=='praise'){teach(g,1.5);rep=pick(L.praise)}
+    else if(intent=='scold'){teach(g,-1.5);rep=pick(L.scold)}
+    else if(intent=='peace'||(neg&&intent===FIGHT)){if(obeys(g,.2)){makePeace(g,targets);rep=pick(L.peace);ok++}else{rep=refuse(g);no++}}
+    else if(neg){if(g.act===intent)abort(g);if(g.cmd&&g.cmd.act===intent)g.cmd=null;rep="Okay, I won't.";ok++}
+    else if(intent!==null){const r=command(g,intent,victim,war);rep=r.rep;r.ok?ok++:no++}
+    else rep=mystic(g);
+    say(g,rep);mem(g,`The sky said “${text.slice(0,40)}”`);lines.push(`${g.name}: “${rep}”`)}
+  if(!quiet){lines.slice(0,3).forEach(l=>addLog(l,'reply'));if(targets.length>3&&ok+no)addLog(`${ok} obeyed and ${no} ignored ${ti===mySeat&&G.mode!=='multi'?'you':'their god'}.`,'reply')}
+  if(victim){addLog(`${victim.name} heard that, and is terrified.`,'bad');victim.n[5]=cl(victim.n[5]+.2);if(victim.tribe===ti)victim.tr.faith=cl(victim.tr.faith-.1)}}
+function smiteAt(x,y,direct,ti){const now=performance.now(),T=G.tribes[ti];FX.push({k:'bolt',x,y,t:now});
+  addLog(direct?`${godLabel(ti)} smote ${direct.name}${direct.tribe!==ti?` of the ${TR(direct).name}`:''}!`:`Lightning leaps from the hand of ${ti===0&&G.mode!=='multi'?'your':`the ${T.name}`} god.`,'lg-god');
+  if(direct)verse(ti,direct.tribe===ti?`And the god grew wroth with ${direct.name}, and struck them with fire from the sky.`:`And the god of the ${T.name} hurled lightning upon ${direct.name} of the ${TR(direct).name}.`);
+  const ti0=idx(Math.max(0,Math.min(W-1,Math.floor(x))),Math.max(0,Math.min(H-1,Math.floor(y))));if(Math.random()<.6)ignite(ti0);
+  for(const st of[...G.structs])if(st.t=='temple'&&dist(st,{x,y})<1.8){if(st.done){st.hp-=40;FX.push({k:'hit',x:st.x,y:st.y,t:now});if(st.hp<=0){destroyTemple(st,null);verse(ti,`And the god of the ${T.name} broke the temple of the ${G.tribes[st.tribe].name} with lightning.`)}}else st.prog=Math.max(0,st.prog-15)}
+  else if(st.t!=='shrine'&&st.t!=='saint'&&dist(st,{x,y})<1.3){G.structs=G.structs.filter(o=>o!==st);addLog(`The ${SNAME[st.t]} was blasted apart.`,st.t=='idol'?'good':'bad');
+    if(st.t=='idol')verse(ti,`And the god cast down the false idol of the ${G.tribes[st.tribe].name}, and it was dust.`)}
+  for(const m of[...G.mobs])if(dist(m,{x,y})<2){m.hp-=30;if(m.hp<=0)killMob(m,null)}
+  for(const e of G.eggs)if(dist(e,{x,y})<1){e.gone=true;addLog('An egg was blasted to pieces.','death')}G.eggs=G.eggs.filter(e=>!e.gone);
+  for(const g of[...G.glims]){const d=dist(g,{x,y}),own=g.tribe===ti;
+    if(g===direct||d<1.4){g.smitBy=ti;if(!own)G.tribes[g.tribe].grudge=ti;g.hp-=g===direct?13:10*(1-d/2.8);g.hurt=own?'smitten by the sky':`smitten by the ${T.name} god`;if(own)teach(g,-3);g.fear=cl(g.fear+.6);g.n[5]=cl(g.n[5]+.3);
+      if(own)g.tr.faith=cl(g.tr.faith+(g.tr.faith<.25&&Math.random()<.5?-.1:.08));else g.tr.faith=cl(g.tr.faith-.05);
+      say(g,pick(L.smitten));mem(g,'The sky struck me.');if(g.act>=0&&!g.brk)abort(g);if(g.hp<=0)die(g,g.hurt)}
+    else if(d<8){g.fear=cl(g.fear+.25);g.n[5]=cl(g.n[5]+.12);if(own)g.tr.faith=cl(g.tr.faith+.04);else g.tr.faith=cl(g.tr.faith-.02);if(Math.random()<.5)say(g,pick(L.witness))}}}
+function blessG(g,full){const f=full?1:.4;g.hp=Math.min(g.maxHp,g.hp+g.maxHp*f);for(const i of[0,1,2,4,5])g.n[i]=cl(g.n[i]-.5*f);
+  if(full){g.food=3;g.sick=0;if(g.brk){g.brk=null;abort(g)}}teach(g,full?2.5:1);g.tr.faith=cl(g.tr.faith+(full?.1:.03));g.fear*=.6;
+  FX.push({k:'spark',x:g.x,y:g.y,t:performance.now()});say(g,pick(L.blessed));mem(g,'The sky blessed me.')}
+function spend(ti,c){const T=G.tribes[ti];if(T.mana<c){if(ti===mySeat&&net.role!=='client')banner(`Not enough faith. You need ${c}.`);return false}T.mana-=c;return true}
+function godAct(ti,a){const T=G&&G.tribes[ti];if(!T||!a||!T.alive)return false;
+  switch(a.k){
+    case 'speak':godSpeak(a.txt,a.tv,ti);return true;
+    case 'bless':{if(a.id==='all'){const mine=G.glims.filter(g=>g.tribe===ti);if(!mine.length||!spend(ti,COST.blessAll))return false;mine.forEach(g=>blessG(g,false));
+        addLog(`${godLabel(ti)} blessed ${ti===mySeat&&G.mode!=='multi'?'everyone':`all the ${T.name}`}.`,'lg-god');verse(ti,`And a golden light fell upon all the ${T.name}, and they were comforted.`);return true}
+      const g=G.glims.find(o=>o.id===a.id&&o.tribe===ti);if(!g||!spend(ti,COST.bless))return false;blessG(g,true);addLog(`${godLabel(ti)} blessed ${g.name}.`,'lg-god');
+      if(Math.random()<.5)verse(ti,`And the god laid a golden hand upon ${g.name}, and they were made whole.`);return true}
+    case 'smite':{const d=a.id!=null?G.glims.find(o=>o.id===a.id):null;let x=d?d.x:a.x,y=d?d.y:a.y;if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+      if(!spend(ti,COST.smite))return false;smiteAt(Math.max(0,Math.min(W,x)),Math.max(0,Math.min(H,y)),d,ti);return true}
+    case 'rain':if(!spend(ti,COST.rain))return false;G.rain=400;addLog(`${godLabel(ti)} let it rain.`,'lg-god');verse(ti,'And the god opened the sky, and it rained.');return true;
+    case 'law':{const k=a.key;if(!LAWS[k]||(LAWS[k].multi&&!multiT()))return false;
+      if(T.laws.includes(k)){T.laws=T.laws.filter(o=>o!==k);addLog(`${godLabel(ti)} repealed “${LAWS[k].t}”.`,'lg-god');verse(ti,`And the god lifted the law “${LAWS[k].t},” and it was no more.`);return true}
+      if(T.laws.length>=3){if(ti===mySeat)banner('Three commandments at most. Repeal one first.');return false}
+      if(!spend(ti,COST.law))return false;T.laws.push(k);addLog(`${godLabel(ti)} gave a commandment: “${LAWS[k].t}.”`,'lg-god');
+      verse(ti,`And the god of the ${T.name} spoke from the sky: “${LAWS[k].t}.” And it was written.`);
+      for(const g of G.glims)if(g.tribe===ti){say(g,g.tr.faith>.5?'It is written!':'Says who?')}return true}}
+  return false}
+const CHIPS=['Everyone gather berries','Build huts','Make peace','Fight the wolves','Attack the enemy','Multiply!','Pray to me','Preach','How are you?','Good job','Bad!'];
+function aiGod(ti){const T=G.tribes[ti],mine=G.glims.filter(g=>g.tribe===ti);if(!mine.length)return;const sh=shrineOf(ti),lv=T.lvl,P=T.pers;
+  const spk=txt=>godAct(ti,{k:'speak',txt,tv:'all'});
+  if(lv=='dumb'){if(Math.random()>.1)return;const r=Math.random();
+    if(r<(P=='merciful'?.5:.3)&&T.mana>=COST.bless)godAct(ti,{k:'bless',id:pick(mine).id});
+    else if(r<(P=='vengeful'?.7:.45)&&T.mana>=COST.smite){const v=pick(G.glims);godAct(ti,{k:'smite',id:v.id})}
+    else if(r<.9)spk(pick(CHIPS));
+    else if(T.mana>=COST.rain)godAct(ti,{k:'rain'});return}
+  const avail=T.mana-(lv=='wise'?15:0);
+  const hurt=mine.filter(g=>g.hp<g.maxHp*(P=='merciful'?.6:.4)).sort((a,b)=>a.hp-b.hp)[0];
+  if(hurt&&avail>=COST.bless&&Math.random()<(P=='merciful'?.9:P=='vengeful'?.35:.6)){godAct(ti,{k:'bless',id:hurt.id});return}
+  if(P=='merciful'&&avail>=COST.blessAll+10&&mine.reduce((a,g)=>a+g.n[5],0)/mine.length>.55&&Math.random()<.3){godAct(ti,{k:'bless',id:'all'});return}
+  const foe=truce()?null:nearest(G.glims,sh,P=='merciful'?4:lv=='wise'?9:6,o=>isEnemyT(ti,o.tribe)&&(o.act==FIGHT||P=='vengeful'||o.role=='prophet'));
+  if(foe&&avail>=COST.smite&&Math.random()<(P=='vengeful'?.4:P=='merciful'?.12:lv=='wise'?.3:.18)){godAct(ti,{k:'smite',id:foe.id});return}
+  if(P=='vengeful'&&avail>=COST.smite&&Math.random()<.15){const sn=mine.find(g=>g.role=='heretic'||g.sins>1||(g.exposed&&g.spyFor>=0));if(sn){godAct(ti,{k:'smite',id:sn.id});return}}
+  if(!truce()&&P=='vengeful'&&T.grudge>=0&&avail>=COST.smite&&Math.random()<.07){const t=G.glims.filter(g=>g.tribe===T.grudge);if(t.length){godAct(ti,{k:'smite',id:pick(t).id});return}}
+  if(!truce()&&P=='trickster'&&avail>=COST.smite&&Math.random()<.2){const t=G.glims.find(o=>isEnemyT(ti,o.tribe)&&o.role=='prophet'),tw=G.structs.find(s=>s.t=='temple'&&isEnemyT(ti,s.tribe));
+    if(t){godAct(ti,{k:'smite',id:t.id});return}if(tw){godAct(ti,{k:'smite',x:tw.x,y:tw.y});return}}
+  if(lv=='wise'&&!truce()){const pr=G.glims.find(o=>isEnemyT(ti,o.tribe)&&o.role=='prophet'&&dist(o,sh)<14);if(pr&&avail>=COST.smite&&P!='merciful'){godAct(ti,{k:'smite',id:pr.id});return}
+    const idol=idolOf(ti);if(idol&&avail>=COST.smite){godAct(ti,{k:'smite',x:idol.x,y:idol.y});return}
+    const spy=mine.find(g=>g.exposed&&g.spyFor>=0);if(spy&&avail>=COST.smite&&P!='merciful'){godAct(ti,{k:'smite',id:spy.id});return}}
+  if(G.rain<=0&&T.mana>=COST.rain&&(G.fires.some(i=>dist(tileC(i),sh)<7)||(P=='trickster'&&Math.random()<.02))){godAct(ti,{k:'rain'});return}
+  if(Math.random()>(lv=='wise'?.3:.22))return;
+  if(P=='trickster'&&Math.random()<.15){spk(pick(CHIPS));return}
+  const avg=k=>mine.reduce((a,g)=>a+g.n[k],0)/mine.length,enemyPop=Math.max(0,...G.tribes.filter(o=>isEnemyT(ti,o.i)&&o.alive&&popOf(o.i)>=5).map(o=>popOf(o.i))),cool=G.tick-(T.warT||-1e9)>DAY*5,gr0=G.tribes[T.grudge];
+  let cmd=null;
+  if(G.mobs.some(m=>isWild(m)&&dist(m,sh)<10))cmd='Fight the wolves';
+  else if(avg(0)>.55)cmd='Everyone gather berries';
+  else if((season()==3||G.cold>0)&&ownS('hut',ti).length<mine.length/2)cmd='Build huts';
+  else if(mine.length<5)cmd='Multiply!';
+  else if(lv=='wise'&&mine.reduce((a,g)=>a+g.tr.faith,0)/mine.length<.5)cmd='Pray to me';
+  else if(!truce()&&cool&&P=='vengeful'&&gr0&&gr0.alive&&popOf(gr0.i)>=5&&isEnemyT(ti,gr0.i)&&Math.random()<.5)cmd=`Attack the ${gr0.name}`;
+  else if(!truce()&&cool&&enemyPop&&mine.length>=enemyPop*(P=='vengeful'?1.4:P=='merciful'?2.2:lv=='wise'?1.6:1.9)&&Math.random()<.5)cmd='Attack the enemy';
+  else if((lv=='wise'||P=='trickster')&&mine.some(g=>g.role=='prophet'))cmd='Preach';
+  else if(templeOf(ti)&&!templeOf(ti).done)cmd='Build the temple';
+  if(cmd){if(/^Attack/.test(cmd))T.warT=G.tick;spk(cmd)}
+  if(Math.random()<.04)spk(mine.some(g=>g.brk)?'Bad!':'Good job')}
+function aiLaws(ti){const T=G.tribes[ti];if(T.lvl=='dumb'||T.mana<COST.law+(T.lvl=='wise'?10:0))return;
+  const strong=G.tribes.some(o=>isEnemyT(ti,o.i)&&o.alive&&popOf(ti)>popOf(o.i)*1.4);
+  const late=dayNum()>20;const want={vengeful:['peace','pray',late&&strong?'war':'share'],merciful:['share','grow','rest'],trickster:[pick(['pray','grow','share','rest']),late&&strong?'war':'peace',pick(Object.keys(LAWS).filter(k=>k!=='war'))]}[T.pers]||(T.lvl=='wise'?['peace',popOf(ti)<8?'grow':'pray',late&&strong?'war':'share']:['grow','peace']);
+  for(const k of want)if(LAWS[k]&&!T.laws.includes(k)&&T.laws.length<3&&(!LAWS[k].multi||multiT())){godAct(ti,{k:'law',key:k});return}
+  if(T.pers=='trickster'&&T.laws.length>=3&&Math.random()<.2)godAct(ti,{k:'law',key:pick(T.laws)});
+  if(T.laws.includes('war')&&!strong&&Math.random()<.5)godAct(ti,{k:'law',key:'war'})}
+
+// ---------- save ----------
+const r3=v=>Math.round(v*1000)/1000,rNet=n=>({A:n.A.map(r=>r.map(r3)),B:n.B.map(r=>r.map(r3))});
+function save(){if(!G||G.client||(G.mode==='multi'&&G.how!=='hot'))return;try{const o={...G,W,H,tile:[...G.tile],food:[...G.food].map(r3),wood:[...G.wood].map(r3),burn:[...G.burn].map(r3),regrow:[...G.regrow].map(Math.round),
+  glims:G.glims.map(g=>({...g,say:null,net:rNet(g.net)})),eggs:G.eggs.map(e=>({...e,pa:{...e.pa,net:rNet(e.pa.net)},pb:{...e.pb,net:rNet(e.pb.net)}}))};
+  localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function readSave(){try{let o=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(!o){o=JSON.parse(localStorage.getItem(KEY1)||'null');if(!o||o.v!==1)return null;
+    Object.assign(o,{v:2,mode:'single',size:'medium',W:32,H:22,winner:-1,tribes:[mkTribe(0,0,'me')]});o.glims.forEach(g=>{g.tribe=0;g.role=null;g.sins=0});o.eggs.forEach(e=>e.tribe=0);o.structs.forEach(s=>s.tribe=0)}
+  if(o.v!==2||!Array.isArray(o.glims)||!Array.isArray(o.tribes)||o.tile.length!==o.W*o.H)return null;return o}catch(e){return null}}
+function loadSave(){const o=readSave();if(!o)return false;setSize(o.W,o.H);
+  o.glims.forEach(g=>{if(g.spyFor==null)g.spyFor=-1});if(!o.hist)o.hist=[];o.tile=Uint8Array.from(o.tile);for(const k of['food','wood','burn','regrow'])o[k]=Float32Array.from(o[k]);G=o;dirty=true;logDirty=true;return true}
+
+// ---------- drawing ----------
+const cv=$('map'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d'),sh=document.createElement('canvas'),shx=sh.getContext('2d');
+let cssW=360,zoomOn=null;const cam={x:W/2,y:H/2,z:0};
+function fit(){cssW=cv.clientWidth||360;if(zoomOn===null){zoomOn=cssW<600;$('zoom').checked=zoomOn}const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssW*dpr*PH/PW)}
+function setSize(w,h){W=w;H=h;N=W*H;PW=W*TS;PH=H*TS;bg.width=sh.width=PW;bg.height=sh.height=PH;cv.style.aspectRatio=`${W}/${H}`;cam.x=W/2;cam.y=H/2;cam.z=0;dirty=true;fit()}
+const ro=new ResizeObserver(fit);ro.observe(cv);setSize(32,22);
+const hash=i=>(Math.imul(i+1,2654435761)>>>0)/4294967296;
+function paintBg(){const s=season(),gc=['#6f9e48','#82a64a','#a69a4c','#d3dde0'][s],gd=['#5d8a3b','#6f913c','#8f7f3a','#bccbd0'][s];
+  for(let i=0;i<N;i++){const x=i%W*TS,y=Math.floor(i/W)*TS,t=G.tile[i],h=hash(i);
+    bx.fillStyle=t==WATER?(s==3?'#a9cfe0':'#3e7cab'):t==STONE?'#857f75':t==BURNT?'#3a312a':gc;bx.fillRect(x,y,TS,TS);
+    if(t==GRASS||t==FOREST||t==BERRY){bx.fillStyle=gd;for(let k=0;k<3;k++)bx.fillRect(x+hash(i*7+k)*(TS-2),y+hash(i*13+k)*(TS-4),2,4)}
+    if(t==WATER){bx.strokeStyle=s==3?'#dcf0f7':'#6aa3cc';bx.lineWidth=1.5;bx.beginPath();bx.moveTo(x+3+h*8,y+7+h*9);bx.lineTo(x+11+h*8,y+7+h*9);bx.stroke()}
+    if(t==STONE){bx.fillStyle='#a49e93';bx.beginPath();bx.ellipse(x+TS/2,y+TS/2+1,TS*.38,TS*.28,0,0,7);bx.fill();bx.fillStyle='#6c675f';bx.fillRect(x+6,y+TS/2+4,TS-12,3)}
+    if(t==BURNT){bx.fillStyle='#55493e';bx.fillRect(x+h*18,y+8,3,3);bx.fillRect(x+4,y+h*18,2,2)}
+    if(t==FOREST){const nt=Math.max(1,Math.ceil(G.wood[i])),tc=['#2f6b31','#2e6a2d','#b4632e','#3d5e45'][s],th=['#4a8f43','#4f9242','#d98b3f','#eef3f4'][s];
+      for(let k=0;k<nt;k++){const ox=x+6+hash(i*3+k)*(TS-12),oy=y+8+hash(i*5+k)*(TS-14);
+        bx.fillStyle='rgba(0,0,0,.25)';bx.beginPath();bx.ellipse(ox+1,oy+6,6,2.5,0,0,7);bx.fill();bx.fillStyle='#5b3d22';bx.fillRect(ox-1,oy,3,6);
+        bx.fillStyle=tc;bx.beginPath();bx.arc(ox,oy-2,6.5,0,7);bx.fill();bx.fillStyle=th;bx.beginPath();bx.arc(ox-2,oy-4,2.8,0,7);bx.fill()}}
+    if(t==BERRY){bx.fillStyle='rgba(0,0,0,.22)';bx.beginPath();bx.ellipse(x+12,y+17,8,3,0,0,7);bx.fill();bx.fillStyle=s==3?'#6d7f70':'#3f7a35';bx.beginPath();bx.arc(x+12,y+12,7.5,0,7);bx.fill();
+      bx.fillStyle=s==3?'#8b9b8d':'#57954a';bx.beginPath();bx.arc(x+10,y+10,3,0,7);bx.fill()}}
+  dirty=false}
+function ell(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
+function flame(x,y,sz,ph){const c=['#e2572b','#f29a2e','#ffd75e'];for(let k=0;k<3;k++){const h=sz*(1-k*.25)*(1+.25*Math.sin(ph+k*1.7)),ox=(k-1)*sz*.3;
+  ctx.fillStyle=c[k];ctx.beginPath();ctx.moveTo(x+ox-sz*.35,y);ctx.quadraticCurveTo(x+ox,y-h*1.6,x+ox+sz*.35,y);ctx.fill()}}
+function flag(x,y,T){ctx.strokeStyle='#5b3d22';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-20);ctx.stroke();ctx.fillStyle=tribeCol(T);ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x+11,y-16.5);ctx.lineTo(x,y-13);ctx.fill()}
+function drawStruct(s,now){const x=s.x*TS,y=s.y*TS,T=G.tribes[s.tribe];
+  if(s.t=='shrine'){ell(x,y+8,13,4,'rgba(0,0,0,.3)');ctx.fillStyle='#9b968c';ctx.fillRect(x-10,y+1,20,7);ctx.fillStyle='#bdb7ab';ctx.beginPath();ctx.moveTo(x-6,y+2);ctx.lineTo(x-3,y-18);ctx.lineTo(x+3,y-18);ctx.lineTo(x+6,y+2);ctx.fill();
+    const p=.5+.5*Math.sin(now/600),dead=T&&T.alive===false;ell(x,y-21,4+p*1.5,4+p*1.5,dead?'rgba(120,110,100,.6)':`rgba(241,200,98,${.55+p*.4})`);if(T&&G.tribes.length>1)flag(x+12,y+6,T)}
+  else if(s.t=='hut'){ell(x,y+9,12,3.5,'rgba(0,0,0,.3)');ctx.fillStyle='#8a5a33';ctx.fillRect(x-9,y-3,18,12);ctx.fillStyle=T&&G.tribes.length>1?`hsl(${T.hue},45%,52%)`:'#b9824c';ctx.beginPath();ctx.moveTo(x-12,y-2);ctx.lineTo(x,y-14);ctx.lineTo(x+12,y-2);ctx.fill();
+    ctx.fillStyle='#3a2414';ctx.fillRect(x-2.5,y+2,5,7);if(night()){ctx.fillStyle='#ffd36b';ctx.fillRect(x+4,y,3,3)}}
+  else if(s.t=='tower'){ell(x,y+9,10,3,'rgba(0,0,0,.3)');ctx.fillStyle='#8c8579';ctx.fillRect(x-6,y-20,12,29);ctx.fillStyle='#a8a194';for(let k=0;k<3;k++)ctx.fillRect(x-7+k*5,y-24,4,5);
+    ctx.fillStyle='#3a2f28';ctx.fillRect(x-1.5,y-14,3,5);if(T&&G.tribes.length>1){ctx.fillStyle=tribeCol(T);ctx.fillRect(x-6,y-4,12,3)}}
+  else if(s.t=='temple'){const p=s.done?1:cl(s.prog/60),lv=Math.max(1,Math.ceil(p*4));ell(x,y+12,26,6,'rgba(0,0,0,.3)');
+    for(let k=0;k<lv;k++){const w=44-k*9,yy=y+10-k*8;ctx.fillStyle=k%2?'#c9bfa8':'#b5aa92';ctx.fillRect(x-w/2,yy-8,w,8)}
+    if(s.done){ctx.fillStyle=T?tribeCol(T):'#f1c862';ctx.fillRect(x-4,y-28,8,6);const q=.5+.5*Math.sin(now/500);ell(x,y-32,4+q,4+q,`rgba(241,200,98,${.5+q*.4})`)}
+    else{ctx.strokeStyle='#7a5a35';ctx.lineWidth=1.5;ctx.beginPath();for(const sx of[-20,20]){ctx.moveTo(x+sx,y+10);ctx.lineTo(x+sx,y-22)}ctx.moveTo(x-20,y-6);ctx.lineTo(x+20,y-6);ctx.stroke();
+      ctx.fillStyle='#2a1a14';ctx.fillRect(x-18,y+16,36,4);ctx.fillStyle='#f1c862';ctx.fillRect(x-18,y+16,36*p,4)}
+    if(s.done&&s.hp<120){ctx.fillStyle='#2a1a14';ctx.fillRect(x-18,y+16,36,4);ctx.fillStyle='#ee6a5a';ctx.fillRect(x-18,y+16,36*cl(s.hp/120),4)}}
+  else if(s.t=='saint'){ell(x,y+7,7,2.5,'rgba(0,0,0,.3)');ctx.fillStyle='#8a837a';ctx.fillRect(x-6,y+1,12,6);ell(x,y-6,4.5,7,'#e9e4da');ell(x,y-15,3.5,3.5,'#e9e4da');
+    ctx.strokeStyle='rgba(241,200,98,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y-20,4,1.5,0,0,7);ctx.stroke();if(s.martyr){ctx.fillStyle='#c0392b';ctx.fillRect(x-4.5,y-5,9,2)}}
+  else if(s.t=='idol'){ell(x,y+7,9,3,'rgba(0,0,0,.3)');ctx.fillStyle='#3b3040';ctx.beginPath();ctx.moveTo(x-6,y+6);ctx.lineTo(x-3,y-18);ctx.lineTo(x+3,y-18);ctx.lineTo(x+6,y+6);ctx.fill();
+    const p=.5+.5*Math.sin(now/300);ctx.fillStyle=`rgba(238,80,90,${.6+p*.4})`;ctx.fillRect(x-2,y-12,4,3)}
+  else{ell(x,y+6,10,3,'rgba(0,0,0,.3)');ctx.strokeStyle='#5b3d22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x+7,y+1);ctx.moveTo(x-7,y+1);ctx.lineTo(x+7,y+5);ctx.stroke();
+    ctx.fillStyle='#8a837a';for(let k=0;k<6;k++){const a=k/6*6.283;ctx.fillRect(x+Math.cos(a)*9-1.5,y+3+Math.sin(a)*3-1.5,3,3)}flame(x,y+3,7,now/110+s.x)}}
+function drawMob(m,now){const x=m.x*TS,y=m.y*TS,f=m.fx||1;ell(x,y+2,10,3,'rgba(0,0,0,.3)');
+  if(m.kind=='wolf'){const b=Math.sin(now/(m.dog?80:120)+m.id)*(m.dog?3:1.5),dg=m.dog,c0=dg?'#7a5a3c':'#5d616a',c1=dg?'#9a7550':'#6b6f78',c2=dg?'#a88660':'#7a7e87',s=dg?.8:1;
+    ctx.strokeStyle=c0;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-8*f*s,y-6);ctx.lineTo(x-14*f*s,y-(dg?13:10)+b);ctx.stroke();
+    ell(x,y-6,10*s,6*s,c1);ell(x+9*f*s,y-10,5.5*s,5*s,c2);ctx.fillStyle=c0;ctx.beginPath();ctx.moveTo(x+6*f*s,y-13);ctx.lineTo(x+8*f*s,y-(dg?17:19));ctx.lineTo(x+11*f*s,y-14);ctx.fill();
+    if(dg){const T=G.tribes[m.tame];ctx.fillStyle=T?tribeCol(T):'#f1c862';ctx.fillRect(x+4*f*s-2,y-9,5,3);ctx.fillStyle='#1e1712';ctx.fillRect(x+10*f*s-1,y-11,2,2)}
+    else{ctx.fillStyle='#ff4d3d';ctx.fillRect(x+10*f-1,y-11,2.5,2.5)}}
+  else{for(let k=3;k>0;k--)ell(x-f*k*4,y-8+Math.sin(now/200+k)*2,6-k,6-k,`rgba(40,20,55,${.25*k})`);ell(x,y-9,8,10,'rgba(28,14,38,.92)');
+    ctx.fillStyle='#ff6ad5';ctx.fillRect(x-4,y-12,3,3);ctx.fillRect(x+2,y-12,3,3)}
+  if(m.hp<m.max){ctx.fillStyle='#2a1a14';ctx.fillRect(x-10,y-24,20,3);ctx.fillStyle='#ee6a5a';ctx.fillRect(x-10,y-24,20*cl(m.hp/m.max),3)}}
+function drawGlim(g,now){const x=g.x*TS,y=g.y*TS,baby=isBaby(g),r=baby?6:8.5,slp=g.act==SLEEP&&g.work>0,m=mood(g);
+  const by=y-r*.9+(slp?0:Math.sin(now/280+g.id)*1.3);ell(x,y,r*.9,r*.32,'rgba(0,0,0,.3)');
+  if(G.tribes.length>1){ctx.strokeStyle=tribeCol(G.tribes[g.tribe]||G.tribes[0],60);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,r*.95,r*.36,0,0,7);ctx.stroke()}
+  if(g.brk&&g.brk.type=='berserk')ell(x,by,r+3,r+2.5,'rgba(238,80,60,.45)');
+  if(g.role=='prophet'){ctx.strokeStyle=`rgba(241,200,98,${.7+.3*Math.sin(now/300)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,by-r-3,r*.6,2.2,0,0,7);ctx.stroke()}
+  ell(x,by,r,r*.88,`hsl(${g.hue},${62-g.n[5]*25}%,${42+20*g.hp/g.maxHp}%)`);ell(x-r*.35,by-r*.38,r*.35,r*.22,'rgba(255,255,255,.35)');
+  if(g.role=='heretic'){ctx.fillStyle='#2a2230';ctx.beginPath();ctx.moveTo(x-r*.6,by-r*.6);ctx.lineTo(x-r*.35,by-r*1.2);ctx.lineTo(x-r*.15,by-r*.7);ctx.moveTo(x+r*.6,by-r*.6);ctx.lineTo(x+r*.35,by-r*1.2);ctx.lineTo(x+r*.15,by-r*.7);ctx.fill()}
+  if(g.spyFor>=0&&(g.exposed||g.spyFor===mySeat)){ctx.fillStyle=g.exposed?'#ee6a5a':'#8fe3ff';ctx.beginPath();ctx.ellipse(x+r*.95,by-r*.95,3.4,2.1,0,0,7);ctx.fill();ctx.fillStyle='#1e1712';ctx.beginPath();ctx.arc(x+r*.95,by-r*.95,1.1,0,7);ctx.fill()}
+  if(g.sick){ctx.fillStyle='#8fd16a';ctx.fillRect(x-r*.6,by+1,2.5,2.5);ctx.fillRect(x+r*.3,by-2,2.5,2.5)}
+  if(isElder(g)){ctx.fillStyle='#e8e4dc';ctx.fillRect(x-2,by-r-1,4,2.5)}
+  ctx.fillStyle=ctx.strokeStyle='#1e1712';ctx.lineWidth=1.6;const ex=r*.36,ey=by-r*.12;
+  if(slp){ctx.beginPath();ctx.moveTo(x-ex-2,ey);ctx.lineTo(x-ex+2,ey);ctx.moveTo(x+ex-2,ey);ctx.lineTo(x+ex+2,ey);ctx.stroke()}
+  else{for(const s of[-1,1]){ctx.beginPath();ctx.arc(x+s*ex,ey,1.9,0,7);ctx.fill()}
+    if(m<.4||g.act==FIGHT){ctx.beginPath();ctx.moveTo(x-ex-2.5,ey-4);ctx.lineTo(x-ex+2,ey-2.5);ctx.moveTo(x+ex+2.5,ey-4);ctx.lineTo(x+ex-2,ey-2.5);ctx.stroke()}}
+  ctx.beginPath();ctx.moveTo(x-3,by+r*.38);ctx.quadraticCurveTo(x,by+r*.38+(m-.5)*7,x+3,by+r*.38);ctx.stroke();
+  if(g.guard&&night()){ctx.fillStyle='#5b3d22';ctx.fillRect(x+r+1,by-6,2,10);flame(x+r+2,by-6,4,now/90+g.id)}
+  if(g.food>=1)ell(x+r*.95,by+2,2.4,2.4,'#d8343e');if(g.wood>=1){ctx.fillStyle='#7a4f2a';ctx.fillRect(x-r-2,by,3,7)}
+  if(slp&&Math.floor(now/600)%2){ctx.fillStyle='#e9e2ff';ctx.font=`bold 9px "Atkinson Hyperlegible Next",sans-serif`;ctx.fillText('z',x+r,by-r)}}
+function drawBubble(txt,x,y,fs){ctx.font=`600 ${fs}px "Atkinson Hyperlegible Next",sans-serif`;const t=txt.length>42?txt.slice(0,40)+'…':txt,w=ctx.measureText(t).width+fs*.9,h=fs*1.55;
+  const vl=(cam.x-W/(2*cam.z))*TS,vr=(cam.x+W/(2*cam.z))*TS,vt=(cam.y-H/(2*cam.z))*TS;let bx0=Math.max(vl+2,Math.min(vr-w-2,x-w/2)),by0=Math.max(vt+2,y-h-fs*.5);ctx.fillStyle='rgba(250,244,232,.95)';ctx.beginPath();ctx.roundRect(bx0,by0,w,h,fs*.5);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-4,by0+h);ctx.lineTo(x,by0+h+fs*.45);ctx.lineTo(x+4,by0+h);ctx.fill();ctx.fillStyle='#2b2119';ctx.fillText(t,bx0+fs*.45,by0+h*.7)}
+function draw(now){requestAnimationFrame(draw);if(!G||!inGame||!cv.width)return;if(dirty)paintBg();
+  const s=season(),z=zoomOn?2:1,sgc=sel!=null?G.glims.find(g=>g.id===sel):null;let fx0=W/2,fy0=H/2;
+  if(z>1){const mine=G.glims.filter(g=>g.tribe===mySeat),f=mine.length?mine:G.glims;if(sgc){fx0=sgc.x;fy0=sgc.y}else if(f.length){fx0=f.reduce((a,g)=>a+g.x,0)/f.length;fy0=f.reduce((a,g)=>a+g.y,0)/f.length}}
+  const hw=W/(2*z),hh=H/(2*z);fx0=Math.max(hw,Math.min(W-hw,fx0));fy0=Math.max(hh,Math.min(H-hh,fy0));
+  if(cam.z!==z){cam.x=fx0;cam.y=fy0;cam.z=z}else{cam.x+=(fx0-cam.x)*.08;cam.y+=(fy0-cam.y)*.08}
+  const k=cv.width/PW*z,fs=12*PW/(cssW*z);ctx.setTransform(k,0,0,k,cv.width/2-cam.x*TS*k,cv.height/2-cam.y*TS*k);
+  ctx.fillStyle='#1c1510';ctx.fillRect(-PW,-PH,PW*3,PH*3);ctx.drawImage(bg,0,0);
+  for(let i=0;i<N;i++)if(G.tile[i]==BERRY&&G.food[i]>=1){const x=i%W*TS,y=Math.floor(i/W)*TS;ctx.fillStyle='#d8343e';for(let j=0;j<Math.floor(G.food[i]);j++)ctx.fillRect(x+7+j*4,y+8+(j%2)*5,3,3)}
+  for(const st of G.structs)drawStruct(st,now);
+  for(const i of G.fires){const x=(i%W+.5)*TS,y=(Math.floor(i/W)+.5)*TS;ctx.fillStyle='rgba(60,40,30,.35)';ctx.fillRect(x-TS/2,y-TS/2,TS,TS);flame(x-5,y+8,8+G.burn[i]*4,now/90+i);flame(x+6,y+10,6+G.burn[i]*3,now/80+i*2)}
+  for(const e of G.eggs){const w=e.hatch-G.tick<60?Math.sin(now/60)*1.5:0,x=e.x*TS+w,y=e.y*TS;ell(x,y+4,6,2,'rgba(0,0,0,.25)');ell(x,y-2,5,6.5,'#f3ead6');ctx.fillStyle=G.tribes.length>1&&G.tribes[e.tribe]?tribeCol(G.tribes[e.tribe]):'#c9a98a';ctx.fillRect(x-2,y-4,2,2);ctx.fillRect(x+1,y,2,2)}
+  for(const m of G.mobs)drawMob(m,now);
+  const gl=[...G.glims].sort((a,b)=>a.y-b.y);for(const g of gl)drawGlim(g,now);
+  if(G.rain>0){ctx.strokeStyle='rgba(190,215,255,.55)';ctx.lineWidth=1.2;ctx.beginPath();for(let j=0;j<Math.round(90*N/704);j++){const x=(hash(j)*PW+now*.05)%PW,y=(hash(j+99)*PH+now*.5)%PH;ctx.moveTo(x,y);ctx.lineTo(x-3,y+10)}ctx.stroke()}
+  else if(s==3){ctx.fillStyle='rgba(255,255,255,.85)';for(let j=0;j<Math.round(70*N/704);j++){const x=(hash(j)*PW+Math.sin(now/900+j)*14)%PW,y=(hash(j+50)*PH+now*.03)%PH;ctx.fillRect(x,y,2.4,2.4)}}
+  const dark=Math.min(.78,(1-light())*.62+(G.eclipse>0?.4:0)+(G.cold>0?.05:0));
+  if(dark>.02){shx.globalCompositeOperation='source-over';shx.clearRect(0,0,PW,PH);shx.fillStyle=`rgba(10,14,40,${dark})`;shx.fillRect(0,0,PW,PH);shx.globalCompositeOperation='destination-out';
+    const lights=G.fires.map(i=>[(i%W+.5)*TS,(Math.floor(i/W)+.5)*TS,2.5]).concat(G.structs.map(st=>[st.x*TS,st.y*TS,st.t=='fire'?3.6:st.t=='shrine'||st.t=='temple'?2.4:1.2])).concat(G.glims.filter(g=>g.guard&&night()).map(g=>[g.x*TS,g.y*TS-6,1.7]));
+    for(const[x,y,r]of lights){const R=r*TS*(1+.04*Math.sin(now/130+x)),gr=shx.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');shx.fillStyle=gr;shx.beginPath();shx.arc(x,y,R,0,7);shx.fill()}
+    ctx.drawImage(sh,0,0)}
+  const sg=sgc;
+  if(sg){ctx.strokeStyle='#f1c862';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(sg.x*TS,sg.y*TS+1,12,5,0,0,7);ctx.stroke()}
+  ctx.font=`700 ${fs*.9}px "Atkinson Hyperlegible Next",sans-serif`;ctx.textAlign='center';
+  for(const g of gl)if(showNames||g===sg){ctx.fillStyle='rgba(20,15,10,.75)';const w=ctx.measureText(g.name).width+8;ctx.fillRect(g.x*TS-w/2,g.y*TS+5,w,fs*1.15);ctx.fillStyle='#fff6e6';ctx.fillText(g.name,g.x*TS,g.y*TS+5+fs*.9)}
+  if(showNames)for(const m of G.mobs)if(m.dog&&m.name){const w=ctx.measureText(m.name).width+8;ctx.fillStyle='rgba(20,15,10,.75)';ctx.fillRect(m.x*TS-w/2,m.y*TS+4,w,fs*1.15);ctx.fillStyle='#fff6e6';ctx.fillText(m.name,m.x*TS,m.y*TS+4+fs*.9)}
+  if(showNames)for(const st of G.structs)if(st.t=='saint'&&st.name){const w=ctx.measureText(st.name).width+8;ctx.fillStyle='rgba(20,15,10,.75)';ctx.fillRect(st.x*TS-w/2,st.y*TS+8,w,fs*1.15);ctx.fillStyle='#f1c862';ctx.fillText(st.name,st.x*TS,st.y*TS+8+fs*.9)}
+  ctx.textAlign='left';
+  for(const g of gl)if(g.say&&now<g.say.until)drawBubble(g.say.txt,g.x*TS,g.y*TS-(isBaby(g)?14:20),fs*.95);
+  for(let j=FX.length-1;j>=0;j--){const f=FX[j],a=Math.max(0,now-f.t)/(f.k=='bolt'?750:f.k=='spark'?1300:f.k=='puff'?900:f.k=='arrow'?350:f.k=='ring'?1200:260);if(a>1){FX.splice(j,1);continue}const x=f.x*TS,y=f.y*TS;
+    if(f.k=='bolt'){if(a<.3){ctx.fillStyle=`rgba(230,248,255,${.45*(1-a/.3)})`;ctx.fillRect(0,0,PW,PH)}ctx.strokeStyle=`rgba(200,245,255,${1-a})`;ctx.lineWidth=4*(1-a)+1;ctx.beginPath();ctx.moveTo(x+hash(Math.floor(f.t))*40-20,0);
+      for(let q=1;q<=7;q++)ctx.lineTo(x+(q<7?(hash(Math.floor(f.t)+q)-.5)*30:0),y*q/7);ctx.stroke();ell(x,y,18*(1-a)+4,8*(1-a)+2,`rgba(143,227,255,${.6*(1-a)})`)}
+    else if(f.k=='arrow'){const px=x+(f.x2*TS-x)*a,py=y-20+(f.y2*TS-8-(y-20))*a;ctx.strokeStyle='#f4ead9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-(f.x2*TS-x)*.08,py-(f.y2*TS-y)*.08);ctx.stroke()}
+    else if(f.k=='ring'){ctx.strokeStyle=`rgba(241,200,98,${1-a})`;ctx.lineWidth=3;for(const q of[0,.3])if(a>q){ctx.beginPath();ctx.arc(x,y-8,(a-q)*90,0,7);ctx.stroke()}}
+    else if(f.k=='hit'){ctx.strokeStyle=`rgba(255,255,255,${1-a})`;ctx.lineWidth=2;ctx.beginPath();for(let q=0;q<6;q++){const an=q/6*6.283;ctx.moveTo(x+Math.cos(an)*3,y-8+Math.sin(an)*3);ctx.lineTo(x+Math.cos(an)*(6+a*6),y-8+Math.sin(an)*(6+a*6))}ctx.stroke()}
+    else if(f.k=='spark'){ctx.fillStyle=`rgba(241,200,98,${1-a})`;for(let q=0;q<10;q++){const an=q/10*6.283+a*2;ctx.fillRect(x+Math.cos(an)*(6+a*10)-1.5,y-8-a*20+Math.sin(an)*6,3,3)}}
+    else ell(x,y-6-a*10,6+a*12,5+a*10,`rgba(200,195,185,${.6*(1-a)})`)}}
+
+// ---------- UI ----------
+const bar=(lab,v,c)=>`<div class="b"><span>${lab}</span><i><b style="width:${Math.round(cl(v)*100)}%;background:${c}"></b></i></div>`;
+const timeStr=()=>{const h=tod()*24;return `${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(h%1*60/10)*10).padStart(2,'0')}`};
+const me=()=>G.tribes[mySeat]||G.tribes[0];
+let tgtSig='',lawSig='';
+function syncTargets(){const mine=G.glims.filter(g=>g.tribe===mySeat),sig=mine.map(g=>g.id+g.name).join(',');if(sig===tgtSig)return;tgtSig=sig;const s=$('tgt'),v=s.value;
+  s.innerHTML='<option value="all">Everyone</option>'+mine.sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  s.value=[...s.options].some(o=>o.value==v)?v:'all'}
+function techTags(T){return Object.keys(TECH).map(k=>T.tech[k]?`<span class="got">${TECH[k][0]}</span>`:`<span>${TECH[k][0]} ${Math.min(TECH[k][1],Math.floor((T.tp||{})[k]||0))}/${TECH[k][1]}</span>`).join('')}
+function cardGlim(g){const T=TR(g),own=g.tribe===mySeat;
+  const head=`<h2>${esc(g.name)}</h2><div class="dim">${G.tribes.length>1?`<span class="dot" style="background:${tribeCol(T)}"></span> ${esc(T.name)} · `:''}Generation ${g.gen} · ${g.ageD!=null?g.ageD:Math.floor(g.age/DAY)} days old · ${moodName(mood(g))}</div>
+  <p class="now"><b>${g.act>=0?ACTS[g.act][0].toUpperCase()+ACTS[g.act].slice(1):'Deciding'}</b> <em>· ${esc(g.thought||'')}</em></p>`;
+  const role=[g.role=='prophet'?'prophet':g.role=='heretic'?'heretic':'',g.spyFor>=0&&g.exposed?'traitor':g.spyFor>=0&&g.spyFor===mySeat?'your spy':''].filter(Boolean).join('</span><span>');
+  if(!g.net)return head+`<div class="tags">${[role,g.sick?'sick':'',g.brk?(g.brk.type=='berserk'?'berserk':'broken'):'',isBaby(g)?'child':isElder(g)?'elder':''].filter(Boolean).map(t=>`<span>${t}</span>`).join('')}</div>
+    <h3>Body and soul</h3>${bar('Health',g.hp/g.maxHp,'#6b9b45')}${bar('Stress',g.n[5],NCOL[5])}${bar('Faith',g.tr.faith,'#f1c862')}<div class="row"><button data-act="desel" class="ghost">Back to ${own?'your people':'everyone'}</button></div>`;
+  const x=inputs(g),p=fwd(g.net,x,offs(g,x)).p,top=p.map((v,i)=>[i,v]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const rels=Object.entries(g.rel).map(([id,v])=>[G.glims.find(o=>o.id==id),v]).filter(r=>r[0]).sort((a,b)=>b[1]-a[1]);
+  const fr=rels.filter(r=>r[1]>.15).slice(0,3),en=rels.filter(r=>r[1]<-.15).reverse().slice(0,3);
+  const tags=[role,g.tr.agg>.65?'hot-headed':g.tr.agg<.3?'gentle':'',g.tr.kind>.65?'kind':g.tr.kind<.3?'selfish':'',g.tr.brave>.65?'brave':g.tr.brave<.3?'timid':'',
+    g.tr.faith>.7?'devout':g.tr.faith<.25?'doubter':'',g.sick?'sick':'',g.brk?(g.brk.type=='berserk'?'berserk':'broken'):'',isBaby(g)?'child':isElder(g)?'elder':'',g.kills?`${g.kills} kills`:'',g.sins?`${g.sins} sins`:'',g.guard?'night watch':''].filter(Boolean);
+  const sks=Object.keys(SKN).filter(k=>lvl(g,k)>0);
+  return head+`<div class="tags">${tags.map(t=>`<span>${t}</span>`).join('')}</div>
+  <h3>Body</h3>${bar('Health',g.hp/g.maxHp,'#6b9b45')}<div class="two">${NEEDS.map((n,i)=>bar(n,g.n[i],NCOL[i])).join('')}</div>
+  <h3>Soul</h3><div class="two">${bar('Faith',g.tr.faith,'#f1c862')}${bar('Fear',g.fear,'#8fe3ff')}${bar('Temper',g.tr.agg,'#ee6a5a')}${bar('Kindness',g.tr.kind,'#f08fb4')}</div>
+  <h3>Skills</h3><div class="tags">${sks.length?sks.map(k=>`<span>${SKN[k]} ${'★'.repeat(lvl(g,k))}</span>`).join(''):'<span>none yet</span>'}</div>
+  <div class="dim" style="font-size:14px;margin-top:6px">Carrying ${g.food} food, ${g.wood} wood</div>
+  <h3>What its brain wants now</h3>${top.map(([i,v])=>bar(ACTS[i],v,'#a99bd8')).join('')}
+  <h3>Friends and enemies</h3><div style="font-size:14px">${fr.length?'Likes '+fr.map(r=>esc(r[0].name)).join(', '):'No friends yet'}${en.length?'<br>Hates '+en.map(r=>esc(r[0].name)).join(', '):''}</div>
+  <h3>Memories</h3><ul class="mem">${g.mem.length?g.mem.map(m=>`<li>${esc(m)}</li>`).join(''):'<li>Nothing yet</li>'}</ul>
+  <div class="row"><button data-act="desel" class="ghost">Back to ${own?'your people':'everyone'}</button></div>`}
+function cardAll(){const T=me(),gs=G.glims.filter(g=>g.tribe===mySeat).sort((a,b)=>a.name.localeCompare(b.name)),avgF=gs.length?gs.reduce((a,g)=>a+g.tr.faith,0)/gs.length:0;
+  const eggs=G.eggs.filter(e=>e.tribe===mySeat).length,pr=gs.filter(g=>g.role=='prophet').length,he=gs.filter(g=>g.role=='heretic').length;
+  const rivals=G.tribes.length>1?`<h3>The world</h3>${G.tribes.filter(o=>o!==T).map(o=>{const n=G.glims.filter(g=>g.tribe===o.i).length;
+    return `<div class="rv"><span class="dot" style="background:${tribeCol(o)}"></span><b>${esc(o.name)}</b><span class="dim">${o.alive?`${n} alive · ${o.team===T.team?'ally':'enemy'} · ${o.ctl==='ai'?`AI god${o.pers?` · ${o.pers}`:''}`:'player'}`:'fallen'}</span></div>`}).join('')}`:'';
+  const tw=templeOf(mySeat),saints=ownS('saint',mySeat),spies=G.glims.filter(g=>g.spyFor===mySeat&&g.tribe!==mySeat);
+  return `<h2>${G.tribes.length>1?`<span class="dot" style="background:${tribeCol(T)};width:16px;height:16px"></span> `:''}The ${esc(T.name)}</h2>
+  <div class="dim">${gs.length} alive · ${eggs} eggs · ${G.births} born · ${G.deaths} dead · deepest generation ${G.maxGen||1} · average faith ${Math.round(avgF*100)}%${pr?` · ${pr} prophet${pr>1?'s':''}`:''}${he?` · ${he} heretic${he>1?'s':''}`:''}</div>
+  <h3>Knowledge</h3><div class="tags">${techTags(T)}</div>
+  ${tw||saints.length||spies.length||G.mobs.some(m=>m.tame===mySeat)?`<div class="dim" style="font-size:14px;margin-top:8px">${tw?`Great temple: ${tw.done?`standing, ${Math.max(0,Math.round(tw.hp))}/120`:`${tw.prog}/60 built`}.`:''}${saints.length?` Saints: ${saints.map(s=>esc(s.name)+(s.martyr?' (martyr)':'')).join(', ')}.`:''}${G.mobs.some(m=>m.tame===mySeat)?` Dogs: ${G.mobs.filter(m=>m.tame===mySeat).map(m=>esc(m.name)).join(', ')}.`:''}${spies.length?` Your spies: ${spies.map(g=>esc(g.name)+(g.exposed?' (caught)':'')).join(', ')}.`:''}</div>`:''}
+  ${gs.length?`<h3>Pick one</h3><div class="roster">${gs.map(g=>`<button data-id="${g.id}"><span class="dot" style="background:hsl(${g.hue},62%,55%)"></span>${esc(g.name)}${g.role=='prophet'?' ✶':''}<span class="dim">${g.brk?'snapped':g.act>=0?ACTS[g.act]:''}</span></button>`).join('')}</div>`
+    :`<p>Your people are gone.</p>${G.mode==='single'?`<div class="row"><button data-act="seed" class="bless">Send four wanderers</button></div>`:''}`}
+  ${rivals}
+  ${G.graves.some(x=>x.tribe==null||x.tribe===mySeat)?`<h3>Graveyard</h3><ul class="mem">${G.graves.filter(x=>x.tribe==null||x.tribe===mySeat).slice(-5).reverse().map(x=>`<li>${esc(x.name)} (gen ${x.gen}, ${x.age} days): ${esc(x.cause)}</li>`).join('')}</ul>`:''}`}
+function bookHTML(){const book=G.client?((G.books||[])[mySeat]||[]):me().book;if(!book.length)return '<p class="dim">Nothing is written yet.</p>';
+  let out='',y=-1,v=0;for(const b of book){if(b.y!==y){y=b.y;v=0;out+=`<h4>The ${ord(y)} year</h4>`}v++;out+=`<p><sup>${v}</sup>${esc(b.txt)}</p>`}return out}
+function bookText(){const book=G.client?((G.books||[])[mySeat]||[]):me().book;let out=`The Holy Book of the ${me().name}\n`,y=-1,v=0;for(const b of book){if(b.y!==y){y=b.y;v=0;out+=`\nThe ${ord(y)} year\n`}v++;out+=`${v}. ${b.txt}\n`}return out}
+function renderChips(){$('chips').innerHTML=CHIPS.filter(c=>c!=='Attack the enemy'||G.tribes.length>1).map(c=>`<button type="button">${c}</button>`).join('')}
+function ui(){if(!G||!inGame)return;const T=me(),client=net.role==='client';syncTargets();
+  $('clock').textContent=`Day ${dayNum()} · ${SEASONS[season()]} · Year ${year()} · ${timeStr()}${G.rain>0?' · rain':''}${G.cold>0?' · cold snap':''}${client?' · guest god':net.role==='host'?' · hosting':''}${G.how==='hot'&&G.winner===-1?` · the ${T.name} play, ${Math.max(0,Math.ceil((G.turnEnd-G.tick)/DAY*24))}h left in the turn`:''}`;
+  const sg=sel!=null?G.glims.find(g=>g.id===sel):null;if(!sg)sel=null;$('card').innerHTML=sg?cardGlim(sg):cardAll();
+  $('mana').innerHTML=`<span>Faith</span><i><b style="width:${Math.round(T.mana)}%"></b></i><span>${Math.floor(T.mana)}</span>`;
+  const ownSel=sg&&sg.tribe===mySeat;
+  $('smite').textContent=aim?'Tap the map…':sg?`Smite ${sg.name} · ${COST.smite}`:`Smite · ${COST.smite}`;$('smite').classList.toggle('poor',T.mana<COST.smite);
+  $('bless').textContent=ownSel?`Bless ${sg.name} · ${COST.bless}`:`Bless all · ${COST.blessAll}`;$('bless').classList.toggle('poor',T.mana<(ownSel?COST.bless:COST.blessAll));
+  $('rain').textContent=`Rain · ${COST.rain}`;$('rain').classList.toggle('poor',T.mana<COST.rain);
+  $('mapbox').classList.toggle('aim',aim);
+  const ls=Object.keys(LAWS).filter(k=>!LAWS[k].multi||G.tribes.length>1),sig=ls.map(k=>k+T.laws.includes(k)).join()+(T.mana>=COST.law);
+  if(sig!==lawSig){lawSig=sig;$('laws').innerHTML=ls.map(k=>`<button type="button" data-law="${k}" class="${T.laws.includes(k)?'on':''}" aria-pressed="${T.laws.includes(k)}">${LAWS[k].t}</button>`).join('')}
+  if(logDirty){logDirty=false;$('log').innerHTML=G.log.filter(l=>l.to==null||l.to<0||l.to===mySeat).slice(0,60).map(l=>`<p class="${esc(l.cls)}"><small>Day ${l.d|0}</small>${esc(l.txt)}</p>`).join('');if(tab=='book'){const b=$('book'),end=b.scrollTop+b.clientHeight>=b.scrollHeight-20;b.innerHTML=bookHTML();if(end)b.scrollTop=b.scrollHeight}}
+  renderHist();scanSfx();musicTick();
+  const gone=client&&net.hostGone,won=G.winner!==-1&&G.tribes.length>1;
+  $('over').hidden=!(gone||(won&&!overDismissed));
+  if(gone){$('overT').textContent='The host left';$('overP').textContent='The world lived on their computer, so this game is over.';$('overStay').hidden=true}
+  else if(won){const mine=G.winner===T.team,hot=G.how==='hot',wn=G.tribes.filter(o=>o.team===G.winner).map(o=>o.name).join(' and ');
+    $('overT').textContent=G.winner===-2?'Silence':hot||mine?'Victory':'Defeat';$('overStay').hidden=false;
+    $('overP').textContent=G.winner===-2?'Every tribe has perished.':hot?`The ${wn} rule the world. Their god${wn.includes(' and ')?'s win':' wins'}.`:mine?`Your god is the only god. The ${T.name} rule the world.`:`The ${wn} rule the world now.`}}
+function select(id){sel=id;aim=false;const g=id!=null&&G.glims.find(o=>o.id===id);$('tgt').value=g&&g.tribe===mySeat?String(id):'all';ui()}
+function act(a){if(!G)return;if(net.role==='client'){sendCmd(a);return}if(G.how==='hot'&&!$('pass').hidden)return;godAct(mySeat,a);ui()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act({k:'speak',txt:b.textContent,tv:$('tgt').value})});
+$('sayform').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value.trim();if(v)act({k:'speak',txt:v,tv:$('tgt').value});$('msg').value=''});
+$('tgt').addEventListener('change',e=>{sel=e.target.value=='all'?null:Number(e.target.value);aim=false;ui()});
+$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)select(Number(b.dataset.id));
+  else if(b.dataset.act=='desel')select(null);else if(b.dataset.act=='seed'){for(let k=0;k<4;k++){const p=edgePoint();newGlim(p.x,p.y,null,null,null,0)}addLog('Four wanderers arrive in the empty world.','good');ui()}});
+$('laws').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.law){const T=me();if(!T.laws.includes(b.dataset.law)&&T.mana<COST.law&&net.role!=='client'){banner(`Not enough faith. You need ${COST.law}.`);return}act({k:'law',key:b.dataset.law});lawSig=''}});
+$('smite').addEventListener('click',()=>{const sg=sel!=null?G.glims.find(g=>g.id===sel):null;if(sg)act({k:'smite',id:sg.id});else{aim=!aim;ui()}});
+$('bless').addEventListener('click',()=>{const sg=sel!=null?G.glims.find(g=>g.id===sel):null;act(sg&&sg.tribe===mySeat?{k:'bless',id:sg.id}:{k:'bless',id:'all'})});
+$('rain').addEventListener('click',()=>act({k:'rain'}));
+cv.addEventListener('pointerdown',e=>{if(!G)return;const r=cv.getBoundingClientRect(),x=cam.x+((e.clientX-r.left)/r.width-.5)*W/cam.z,y=cam.y+((e.clientY-r.top)/r.height-.5)*H/cam.z;
+  if(aim){aim=false;act({k:'smite',x,y});return}let b=null,bd=1.4;for(const g of G.glims){const d=Math.hypot(g.x-x,g.y-.35-y);if(d<bd){bd=d;b=g}}select(b?b.id:null)});
+$('chaos').addEventListener('input',e=>{if(G)G.chaos=Number(e.target.value);$('chaosv').textContent=['Calm','Normal','Chaos'][Number(e.target.value)]});
+$('names').addEventListener('change',e=>{showNames=e.target.checked});
+$('zoom').addEventListener('change',e=>{zoomOn=e.target.checked});
+$('pause').addEventListener('click',()=>{if(!$('pass').hidden)return;paused=!paused;$('pause').textContent=paused?'Play':'Pause';$('pause').classList.toggle('on',paused)});
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=Number(b.dataset.sp);document.querySelectorAll('[data-sp]').forEach(o=>o.classList.toggle('on',o===b))}));
+function setTab(t){tab=t;for(const[k,b]of[['log','tabLog'],['book','tabBook'],['hist','tabHist']])$(b).classList.toggle('on',k===t);$('log').hidden=t!=='log';$('bookWrap').hidden=t!=='book';$('hist').hidden=t!=='hist';
+  if(t==='book'){const b=$('book');b.innerHTML=bookHTML();b.scrollTop=b.scrollHeight}if(t==='hist'){histSig='';renderHist()}}
+$('tabLog').addEventListener('click',()=>setTab('log'));$('tabHist').addEventListener('click',()=>setTab('hist'));
+$('tabBook').addEventListener('click',()=>setTab('book'));
+let histSig='';
+function histSVG(series,days,o){const w=Math.max(260,Math.round($('hist').clientWidth||300)),h=o.h,ml=38,mr=o.labels?108:12,mt=10,mb=20,pw=w-ml-mr,ph=h-mt-mb,n=days.length;
+  const max=o.max||Math.max(4,Math.ceil(Math.max(...series.flatMap(x=>x.vals))/2)*2),X=i=>ml+(n<2?0:i/(n-1)*pw),Y=v=>mt+ph-v/max*ph;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" data-chart="${o.id}" data-ml="${ml}" data-pw="${pw}" role="img" aria-label="${esc(o.title)}">`;
+  for(const q of[0,.5,1]){const y=mt+ph-q*ph;s+=`<line x1="${ml}" x2="${ml+pw}" y1="${y}" y2="${y}" stroke="#5a4836" stroke-width="1"/><text x="${ml-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#c9b79c">${Math.round(max*q)}${o.pct?'%':''}</text>`}
+  s+=`<text x="${ml}" y="${h-4}" font-size="11" fill="#c9b79c">Day ${days[0]}</text><text x="${ml+pw}" y="${h-4}" font-size="11" fill="#c9b79c" text-anchor="end">Day ${days[n-1]}</text>`;
+  if(o.bars){const bw=Math.min(12,Math.max(1.5,pw/n-2));series[0].vals.forEach((v,i)=>{if(!v)return;const y=Y(v);s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(mt+ph-y).toFixed(1)}" rx="${Math.min(2,bw/2).toFixed(1)}" fill="${series[0].col}"/>`})}
+  else{for(const se of series)s+=`<path d="${se.vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${se.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(o.labels){const ends=series.map(se=>({se,y:Y(se.vals[n-1])})).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<14)ends[k].y=ends[k-1].y+14;
+      for(const e of ends)s+=`<circle cx="${X(n-1)}" cy="${Y(e.se.vals[n-1])}" r="3.5" fill="${e.se.col}" stroke="#3a2d22" stroke-width="2"/><text x="${X(n-1)+9}" y="${e.y+4}" font-size="12" fill="#f4ead9">${esc(e.se.name.slice(0,10))} ${e.se.vals[n-1]}</text>`}}
+  return s+`<line class="hx" x1="0" x2="0" y1="${mt}" y2="${mt+ph}" stroke="#f4ead9" stroke-width="1" opacity="0"/><rect x="${ml}" y="0" width="${pw}" height="${h}" fill="transparent"/></svg>`}
+function histData(){const H0=G.hist||[],T=me();return{H0,days:H0.map(h=>h.d),pop:G.tribes.map((t,i)=>({name:t.name,col:tribeCol(t),vals:H0.map(h=>h.p[i]||0)})),
+  faith:[{name:T.name,col:'#f1c862',vals:H0.map(h=>h.f[mySeat]||0)}],deaths:[{name:'Deaths',col:'#ee6a5a',vals:H0.map(h=>h.x||0)}]}}
+function renderHist(){if(!G||tab!=='hist')return;const el=$('hist'),sig=(G.hist||[]).length+'|'+el.clientWidth+'|'+G.tribes.map(t=>t.name).join();if(sig===histSig)return;histSig=sig;
+  const D=histData();if(D.H0.length<2){el.innerHTML='<p class="dim">The history starts after the second day.</p>';return}const multi=G.tribes.length>1,T=me();
+  el.innerHTML=`<div class="ch">People${multi?' per tribe':''}</div>${multi?`<div class="lg">${D.pop.map(p=>`<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join('')}</div>`:''}
+  <div class="cw">${histSVG(D.pop,D.days,{id:'pop',h:140,labels:multi,title:'People over time'})}</div>
+  <div class="ch">Average faith of the ${esc(T.name)}</div><div class="cw">${histSVG(D.faith,D.days,{id:'faith',h:100,max:100,pct:1,title:'Faith over time'})}</div>
+  <div class="ch">Deaths per day${multi?', all tribes':''}</div><div class="cw">${histSVG(D.deaths,D.days,{id:'deaths',h:90,bars:1,title:'Deaths per day'})}</div>
+  <div id="htip" class="htip" hidden></div>
+  <details><summary>Show as table</summary><div class="scroll"><table class="ht"><thead><tr><th>Day</th>${G.tribes.map(t=>`<th>${esc(t.name)}</th>`).join('')}<th>Faith</th><th>Deaths</th></tr></thead>
+  <tbody>${D.H0.slice(-20).reverse().map(h=>`<tr><td>${h.d}</td>${G.tribes.map((t,i)=>`<td>${h.p[i]||0}</td>`).join('')}<td>${h.f[mySeat]||0}%</td><td>${h.x||0}</td></tr>`).join('')}</tbody></table></div></details>`}
+$('hist').addEventListener('pointermove',e=>{const sv=e.target.closest('svg[data-chart]'),tip=$('htip');if(!tip)return;if(!sv){tip.hidden=true;return}
+  const D=histData(),n=D.days.length,r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,ml=+sv.dataset.ml,pw=+sv.dataset.pw,px=(e.clientX-r.left)*vb.width/r.width,i=Math.max(0,Math.min(n-1,Math.round((px-ml)/pw*(n-1))));
+  $('hist').querySelectorAll('.hx').forEach(l=>l.setAttribute('opacity','0'));const hx=sv.querySelector('.hx'),xx=ml+(n<2?0:i/(n-1)*pw);hx.setAttribute('x1',xx);hx.setAttribute('x2',xx);hx.setAttribute('opacity','.6');
+  const id=sv.dataset.chart,rows=id=='pop'?D.pop.map(p=>[p.col,p.name,p.vals[i]]):id=='faith'?[[D.faith[0].col,'Faith',D.faith[0].vals[i]+'%']]:[[D.deaths[0].col,'Deaths',D.deaths[0].vals[i]]];
+  tip.textContent='';const b=document.createElement('b');b.textContent=`Day ${D.days[i]}`;tip.append(b);
+  for(const[c,nm,v]of rows){const d=document.createElement('div'),dot=document.createElement('span');dot.className='dot';dot.style.background=c;dot.style.marginRight='6px';d.append(dot,`${nm}: ${v}`);tip.append(d)}
+  tip.hidden=false;const hr=$('hist').getBoundingClientRect(),tx=e.clientX-hr.left+12,ty=e.clientY-hr.top+12;tip.style.left=Math.min(tx,hr.width-tip.offsetWidth-4)+'px';tip.style.top=ty+'px'});
+$('hist').addEventListener('pointerleave',()=>{const t=$('htip');if(t)t.hidden=true;$('hist').querySelectorAll('.hx').forEach(l=>l.setAttribute('opacity','0'))});
+$('copyBook').addEventListener('click',()=>{const t=bookText();navigator.clipboard.writeText(t).then(()=>{$('copyBook').textContent='Copied'},()=>{$('copyBook').textContent='Copy failed'});setTimeout(()=>$('copyBook').textContent='Copy the book',2000)});
+let menuT=0;$('tomenu').addEventListener('click',()=>{const b=$('tomenu');if(net.role==='local'||Date.now()-menuT<3000){b.textContent='Menu';showMenu()}else{menuT=Date.now();b.textContent='Tap again to leave';setTimeout(()=>b.textContent='Menu',3000)}});
+$('overMenu').addEventListener('click',showMenu);$('overStay').addEventListener('click',()=>{overDismissed=true;ui()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+// ---------- sound: a small 16-bit sound chip ----------
+const SND={ctx:null,on:{music:true,sfx:true},vol:.6,want:'title',theme:null,step:0,t:0,pass:0,waves:{},lastFx:{},seen:new Set(),gRef:null,battleUntil:0,lastChant:0,rainG:null};
+try{const o=JSON.parse(localStorage.getItem('godbox-sound')||'null');if(o){SND.on.music=o.m!==false;SND.on.sfx=o.s!==false;SND.vol=typeof o.v=='number'?o.v:.6}}catch(e){}
+const sndSave=()=>{try{localStorage.setItem('godbox-sound',JSON.stringify({m:SND.on.music,s:SND.on.sfx,v:SND.vol}))}catch(e){}};
+const NOTE=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0)};
+const HZ=m=>440*Math.pow(2,(m-69)/12);
+const CHORD=c=>{const m=/^([A-G])(#|b)?(m?)$/.exec(c);const r=NOTE(m[1]+(m[2]||'')+'2');return{r,t:r+(m[3]?3:4),f:r+7}};
+const SONGS={
+  title:{bpm:108,style:'march',chords:'C G Am F C G F G',lead:'G4 - C5 - E5 - G5 - | G5 - F5 E5 D5 - - - | E5 - A5 - C6 - B5 A5 | A5 - - - G5 - F5 - | E5 - G5 - C6 - - - | B5 - A5 - G5 - D5 - | F5 - A5 - C6 - A5 - | G5 - - - - - - -'},
+  day:{bpm:118,style:'bounce',chords:'G D Em C G D C D',lead:'D5 - B4 D5 G5 - F#5 E5 | D5 - A4 - F#5 - E5 D5 | E5 - G5 - B5 - A5 G5 | E5 - - - D5 C5 B4 C5 | D5 - B4 D5 G5 - A5 B5 | A5 - F#5 - D5 - E5 F#5 | G5 - E5 - C5 - E5 G5 | F#5 - - - A5 - - -'},
+  night:{bpm:76,style:'arp',chords:'Am F C G Am F E E',lead:'E5 - - - C5 - D5 - | C5 - - - A4 - - - | G4 - C5 - E5 - D5 - | D5 - - - B4 - - - | E5 - - - A5 - G5 - | F5 - E5 - C5 - A4 - | B4 - - - G#4 - B4 - | E5 - - - - - - -'},
+  winter:{bpm:90,style:'bells',chords:'Dm Bb F C Dm Bb Gm A',lead:'A4 - D5 - F5 - E5 D5 | D5 - - - F5 - - - | C5 - F5 - A5 - G5 F5 | E5 - - - - - G5 - | A5 - - - F5 - D5 - | F5 - E5 D5 - - Bb4 - | D5 - - - G5 - F5 E5 | C#5 - - - E5 - - -'},
+  battle:{bpm:150,style:'drive',chords:'Em C D B Em C Am B',lead:'E5 . E5 G5 B5 - A5 G5 | G5 - E5 - C5 - E5 G5 | F#5 - D5 - A4 - D5 F#5 | D#5 - - - F#5 - B5 - | E6 - D6 - B5 - G5 - | A5 - G5 - E5 - G5 A5 | C6 - B5 - A5 - E5 - | D#5 - F#5 - B5 - - -'}};
+for(const k in SONGS){const S=SONGS[k];S.L=S.lead.split(/\s+/).filter(t=>t&&t!=='|');S.C=S.chords.split(' ').map(CHORD)}
+function audioInit(){if(SND.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let c;try{c=new AC()}catch(e){return}SND.ctx=c;
+  SND.master=c.createGain();SND.master.gain.value=SND.vol;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=8500;const cmp=c.createDynamicsCompressor();cmp.threshold.value=-14;cmp.ratio.value=4;
+  SND.master.connect(lp);lp.connect(cmp);cmp.connect(c.destination);
+  SND.mus=c.createGain();SND.mus.gain.value=SND.on.music?.5:0;SND.mus.connect(SND.master);
+  SND.fx=c.createGain();SND.fx.gain.value=SND.on.sfx?.75:0;SND.fx.connect(SND.master);
+  SND.echo=c.createDelay(1);SND.echo.delayTime.value=.27;const fb=c.createGain();fb.gain.value=.33;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=2400;const wet=c.createGain();wet.gain.value=.38;
+  SND.echo.connect(ef);ef.connect(fb);fb.connect(SND.echo);ef.connect(wet);wet.connect(SND.master);
+  SND.lfo=c.createOscillator();SND.lfo.frequency.value=5.6;SND.lfoG=c.createGain();SND.lfoG.gain.value=11;SND.lfo.connect(SND.lfoG);SND.lfo.start();
+  for(const d of[.125,.25,.5]){const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*d)*Math.pow(.93,k);SND.waves[d]=c.createPeriodicWave(re,im)}
+  SND.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const nd=SND.noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  setInterval(sched,30)}
+function env(g,t,a,peak,d,s,rel,len){const hold=Math.max(a+d,len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.linearRampToValueAtTime(peak*s,t+a+d);g.gain.setValueAtTime(peak*s,t+hold);g.gain.linearRampToValueAtTime(0,t+hold+rel);return hold+rel}
+function tone(dest,type,f,t,len,vol,o={}){const c=SND.ctx,os=c.createOscillator(),g=c.createGain();if(SND.waves[type])os.setPeriodicWave(SND.waves[type]);else os.type=type;
+  os.frequency.setValueAtTime(f,t);if(o.slide)os.frequency.exponentialRampToValueAtTime(o.slide,t+(o.slideT||len));if(o.det)os.detune.value=o.det;
+  let vg=null;if(o.vib&&len>.22){vg=c.createGain();vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(1,t+.22);SND.lfoG.connect(vg);vg.connect(os.detune)}
+  const end=env(g,t,o.a||.006,vol,o.d||.09,o.s!=null?o.s:.7,o.r||.07,len);os.connect(g);g.connect(dest);if(o.echo){const eg=c.createGain();eg.gain.value=o.echo;g.connect(eg);eg.connect(SND.echo)}
+  os.start(t);os.stop(t+end+.02);os.onended=()=>{try{g.disconnect();if(vg){SND.lfoG.disconnect(vg);vg.disconnect()}}catch(e){}}}
+function hiss(dest,t,len,vol,o={}){const c=SND.ctx,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=SND.noise;src.loop=true;f.type=o.type||'highpass';f.frequency.setValueAtTime(o.f||6000,t);if(o.q)f.Q.value=o.q;
+  if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+len);const end=env(g,t,o.a||.002,vol,o.d||len*.4,o.s!=null?o.s:.2,o.r||len*.5,len*.3);src.connect(f);f.connect(g);g.connect(dest);src.start(t,Math.random());src.stop(t+end+.02);src.onended=()=>{try{g.disconnect()}catch(e){}}}
+const kick=(t,v=.55)=>tone(SND.mus,'sine',150,t,.12,v,{slide:42,slideT:.12,d:.08,s:.2,r:.05});
+const snare=(t,v=.2)=>{hiss(SND.mus,t,.14,v,{type:'bandpass',f:1900,q:.8});tone(SND.mus,'triangle',190,t,.05,v*.6,{slide:120,r:.03})};
+const hat=(t,v=.05)=>hiss(SND.mus,t,.035,v,{type:'highpass',f:7500,d:.02,s:0,r:.02});
+function playStep(S,i,t,dt){const bar=i>>3,pos=i&7,ch=S.C[bar%S.C.length],M=SND.mus,odd=SND.pass%2===1,st=S.style;
+  const tok=S.L[i];if(tok&&tok!=='-'&&tok!=='.'){let n=1;while(S.L[i+n]==='-')n++;const f=HZ(NOTE(tok)),len=n*dt*.92;
+    if(!odd)tone(M,.25,f,t,len,.13,{vib:1,echo:.9,d:.12,s:.72});else{tone(M,.125,f,t,len,.11,{vib:1,echo:.9,det:6});tone(M,'triangle',f/2,t,len,.07,{s:.8})}}
+  const B=HZ,r=ch.r,cht=[ch.t+24,ch.f+24];
+  if(st==='march'){if(pos%2===0)tone(M,'triangle',B(pos%4===0?r+12:ch.f+12),t,dt*1.6,.26,{s:.8});if(pos%2===1){for(const n of cht)tone(M,.125,B(n),t,dt*.5,.035,{s:.4})}
+    if(pos===0||pos===4)kick(t);if(pos===2||pos===6)snare(t);hat(t)}
+  else if(st==='bounce'){const bs=[r+12,null,r+24,null,ch.f+12,null,r+24,ch.f+12][pos];if(bs!=null)tone(M,'triangle',B(bs),t,dt*.9,.26,{s:.7});
+    if(pos%2===1)for(const n of cht)tone(M,.125,B(n),t,dt*.55,.04,{s:.35});
+    if(pos===0||pos===4||(pos===5&&bar%2))kick(t,.45);if(pos===2||pos===6)snare(t,.16);hat(t,pos%2?.06:.035)}
+  else if(st==='arp'){if(pos===0)tone(M,'triangle',B(r+12),t,dt*7.5,.2,{a:.05,s:.85,r:.4});const ar=[r+36,ch.t+36,ch.f+36,r+48,ch.f+36,ch.t+36,r+36,ch.t+36];
+    tone(M,.5,B(ar[pos]),t,dt*.45,.04,{s:.3,echo:.5});tone(M,.5,B(ar[(pos+3)%8]),t+dt/2,dt*.45,.03,{s:.3,echo:.5});if(pos===4)hat(t,.02)}
+  else if(st==='bells'){if(pos===0||pos===4)tone(M,'triangle',B(pos?ch.f+12:r+12),t,dt*3.6,.22,{a:.02,s:.8,r:.2});
+    if(pos===0||pos===3||pos===6){const bn=[r+48,ch.t+48,ch.f+48][pos/3|0];tone(M,'sine',B(bn),t,.05,.09,{d:.5,s:0,r:.6,echo:.7});tone(M,'sine',B(bn)*2.76,t,.03,.025,{d:.2,s:0,r:.2})}
+    if(pos===2||pos===6)hiss(M,t,.05,.015,{type:'highpass',f:9000})}
+  else{tone(M,'triangle',B(pos===4?r+24:r+12),t,dt*.45,.28,{s:.6});tone(M,'triangle',B(pos===4?r+24:r+12),t+dt/2,dt*.4,.22,{s:.6});
+    if(pos===0||pos===3||pos===6)for(const n of[r+24,ch.f+24])tone(M,.25,B(n),t,dt*.7,.045,{s:.5});
+    if(pos%2===0)kick(t,.5);if(pos===2||pos===6)snare(t,.22);hat(t);hat(t+dt/2,.035)}}
+function sched(){const c=SND.ctx;if(!c||c.state!=='running')return;
+  if(!SND.on.music){SND.theme=null;return}if(!SND.theme){if(!SND.want)return;SND.theme=SND.want;SND.step=0;SND.pass=0;SND.t=c.currentTime+.08}
+  if(SND.t<c.currentTime-.05)SND.t=c.currentTime+.05;
+  while(SND.t<c.currentTime+.22){const S=SONGS[SND.theme];
+    if(SND.step%8===0&&SND.want&&SND.want!==SND.theme){SND.theme=SND.want;SND.step=0;SND.pass=0;SND.t+=.05;continue}
+    const dt=30/S.bpm;playStep(S,SND.step,SND.t,dt);SND.step++;if(SND.step>=S.L.length){SND.step=0;SND.pass++}SND.t+=dt}}
+const SFX={
+  thunder(t){hiss(SND.fx,t,1.2,.55,{type:'lowpass',f:3200,to:140,a:.003,d:.3,s:.35,r:.8});tone(SND.fx,'sine',62,t,.7,.5,{slide:34,slideT:.8,d:.2,s:.6,r:.4});for(let k=0;k<5;k++)hiss(SND.fx,t+k*.045+Math.random()*.03,.03,.25,{type:'highpass',f:2500,s:0,r:.02})},
+  bless(t){[0,4,7,12,16,19,24].forEach((n,k)=>tone(SND.fx,.25,HZ(84+n),t+k*.055,.12,.07,{echo:1,s:.5}))},
+  birth(t){tone(SND.fx,.5,HZ(79),t,.08,.06,{});tone(SND.fx,.5,HZ(84),t+.09,.22,.06,{echo:.6})},
+  death(t){[64,60,57].forEach((n,k)=>tone(SND.fx,'triangle',HZ(n),t+k*.24,.22,.12,{s:.6,r:.2}))},
+  howl(t){tone(SND.fx,'sine',380,t,.6,.12,{slide:690,vib:1,a:.1});tone(SND.fx,'sine',690,t+.6,.9,.12,{slide:470,vib:1,r:.4})},
+  fanfare(t){[72,76,79].forEach((n,k)=>tone(SND.fx,.25,HZ(n),t+k*.11,.1,.09,{}));tone(SND.fx,.25,HZ(84),t+.33,.55,.1,{vib:1,echo:.8});tone(SND.fx,.125,HZ(76),t+.33,.55,.05,{});tone(SND.fx,'triangle',HZ(48),t+.33,.55,.15,{})},
+  alarm(t){for(const d of[0,.32])for(const[f,v]of[[1320,.12],[1975,.05]])tone(SND.fx,'sine',f,t+d,.03,v,{d:.4,s:0,r:.3})},
+  gong(t){for(const[f,v]of[[98,.22],[147,.1],[196,.08],[262,.04]])tone(SND.fx,'sine',f,t,.05,v,{a:.01,d:1.6,s:0,r:.6,det:Math.random()*8})},
+  bark(t){for(const d of[0,.16])tone(SND.fx,.5,620,t+d,.07,.09,{slide:280,s:.4})},
+  boom(t){tone(SND.fx,'sine',72,t,1,.5,{slide:30,d:.3,s:.5,r:.6});hiss(SND.fx,t,.9,.3,{type:'lowpass',f:500,to:80})},
+  chant(t){for(const n of[57,61,64,69])tone(SND.fx,'triangle',HZ(n),t,1.4,.04,{a:.45,s:.9,r:.6,vib:1,echo:.5})},
+  spark(t){tone(SND.fx,.125,HZ(96),t,.04,.04,{echo:.8});tone(SND.fx,.125,HZ(91),t+.05,.04,.03,{echo:.8})},
+  click(t){tone(SND.fx,.125,1250,t,.02,.035,{s:0,r:.02})}};
+function sfx(n){const c=SND.ctx;if(!c||!SND.on.sfx||c.state!=='running'||!SFX[n])return;const now=c.currentTime;if(SND.lastFx[n]&&now-SND.lastFx[n]<(n=='click'?.04:.4))return;SND.lastFx[n]=now;try{SFX[n](now+.01)}catch(e){}}
+const SFXMAP=[[/smote|Lightning leaps|Lightning struck/,'thunder'],[/blessed/,'bless'],[/sounds the alarm/,'alarm'],[/tamed a wounded wolf/,'bark'],[/discovered|finished their great temple|becomes a prophet|rule the world|took the name|new god takes over/,'fanfare'],
+  [/gave a commandment|repealed/,'gong'],[/came out of the dark|at the edge of the world/,'howl'],[/are no more|temple of the .* has fallen|has fallen/,'boom'],[/hatched/,'birth'],[/ died| was killed/,'death'],[/stole .* faith|spies for you/,'spark']];
+function scanSfx(){if(!G)return;const L=G.log.filter(l=>l.to==null||l.to<0||l.to===mySeat).slice(0,24),key=l=>l.d+'|'+l.txt;
+  if(SND.gRef!==G){SND.gRef=G;SND.seen=new Set(L.map(key));return}let n=0;
+  for(const l of L.slice().reverse()){const k=key(l);if(SND.seen.has(k))continue;SND.seen.add(k);if(n>=3)continue;
+    if(/ died|was killed/.test(l.txt)&&G.tribes.length>1&&!l.txt.includes(me().name))continue;for(const[re,nm]of SFXMAP)if(re.test(l.txt)){sfx(nm);n++;break}}
+  if(SND.seen.size>400)SND.seen=new Set([...SND.seen].slice(-200));
+  const c=SND.ctx;if(c&&c.state==='running'){const pr=G.glims.some(g=>g.tribe===mySeat&&g.act==PRAY&&g.work>0&&!g.atIdol);if(pr&&c.currentTime-SND.lastChant>9){SND.lastChant=c.currentTime;sfx('chant')}
+    const want=G.rain>0&&SND.on.sfx?.09:0;if(!SND.rainG&&want){const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=SND.noise;src.loop=true;f.type='bandpass';f.frequency.value=1400;f.Q.value=.6;g.gain.value=0;src.connect(f);f.connect(g);g.connect(SND.master);src.start();SND.rainG=g}
+    if(SND.rainG)SND.rainG.gain.setTargetAtTime(want,c.currentTime,.6)}}
+function musicTick(){if(!inGame||!G){SND.want='title';return}const now=performance.now(),mine=G.glims.filter(g=>g.tribe===mySeat),sh=shrineOf(mySeat);
+  const danger=mine.filter(g=>g.act==FIGHT).length>=2||G.mobs.some(m=>isWild(m)&&mine.some(g=>dist(m,g)<7))||G.winner===-3;if(danger)SND.battleUntil=now+9000;
+  SND.want=now<SND.battleUntil?'battle':night()?'night':season()==3?'winter':'day'}
+function applySnd(){if(SND.ctx){const t=SND.ctx.currentTime;SND.mus.gain.setTargetAtTime(SND.on.music?.5:0,t,.1);SND.fx.gain.setTargetAtTime(SND.on.sfx?.75:0,t,.05);SND.master.gain.setTargetAtTime(SND.vol,t,.05)}
+  $('sMusic').checked=SND.on.music;$('sFx').checked=SND.on.sfx;$('sVol').value=SND.vol;$('menuSnd').textContent=`Music and sound: ${SND.on.music||SND.on.sfx?'on':'off'}`;sndSave()}
+const wake=()=>{audioInit();if(SND.ctx&&SND.ctx.state==='suspended'&&!document.hidden)SND.ctx.resume().catch(()=>{})};
+document.addEventListener('pointerdown',wake,true);document.addEventListener('keydown',wake,true);
+document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')},true);
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend().catch(()=>{});else SND.ctx.resume().catch(()=>{})});
+$('sMusic').addEventListener('change',e=>{SND.on.music=e.target.checked;applySnd()});$('sFx').addEventListener('change',e=>{SND.on.sfx=e.target.checked;applySnd()});
+$('sVol').addEventListener('input',e=>{SND.vol=+e.target.value;applySnd()});
+$('menuSnd').addEventListener('click',()=>{const on=!(SND.on.music||SND.on.sfx);SND.on.music=SND.on.sfx=on;applySnd()});
+applySnd();
+
+// ---------- menu ----------
+let aiSize='medium',aiLvl='smart',aiPers='week';
+const NKEY='godbox-tribe';
+{let v='';try{v=localStorage.getItem(NKEY)||''}catch(e){}$('tname').value=cleanName(v)||randTribeName();}
+const myName=()=>{let v=cleanName($('tname').value);if(!v){v=randTribeName();$('tname').value=v}try{localStorage.setItem(NKEY,v)}catch(e){}return v};
+$('tname').addEventListener('change',myName);$('tnameR').addEventListener('click',()=>{$('tname').value=randTribeName([$('tname').value]);myName()});
+$('persWeek').textContent='Weekly';
+const aiPersOf=()=>aiPers==='week'?weekPers():aiPers==='random'?pick(PERS):aiPers;
+let aiN=2;
+function segment(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));cb(b.dataset.v);noteAI()})}
+function noteAI(){$('aiNote').textContent=['','One rival tribe.','Two rival tribes.','Three rival tribes.'][aiN]+(aiPers==='week'?` This week's gods are ${weekPers()}.`:'')}
+segment('aiSize',v=>aiSize=v);segment('aiN',v=>aiN=+v);segment('aiLvl',v=>aiLvl=v);segment('aiPers',v=>aiPers=v);noteAI();
+$('spOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startLocal({mode:'single',size:b.dataset.s,ctl:['me'],names:[myName()]})});
+$('aiGo').addEventListener('click',()=>{const n=aiN+1;startLocal({mode:'ai',size:aiSize,lvl:aiLvl,ctl:['me',...Array(n-1).fill('ai')],names:[myName()],pers:[null,...Array.from({length:n-1},aiPersOf)]})});
+$('cont').addEventListener('click',()=>{if(G&&!G.client&&(G.mode!=='multi'||G.how==='hot')){enterGame();showPass();return}if(loadSave()){mySeat=G.how==='hot'?(G.seat|0):0;enterGame();showPass()}});
+function startLocal(cfg){leaveNet();mySeat=0;newWorld(cfg);save();enterGame()}
+function enterGame(){$('menu').hidden=true;$('lan').hidden=true;$('pass').hidden=true;inGame=true;overDismissed=false;tgtSig='';lawSig='';sel=null;aim=false;
+  paused=false;$('pause').textContent='Pause';$('pause').classList.remove('on');
+  const client=net.role==='client';$('pause').parentElement.hidden=client;$('chaosL').hidden=client;$('endTurn').hidden=!(G&&G.how==='hot');
+  if(G){renderChips();$('chaos').value=G.chaos;$('chaosv').textContent=['Calm','Normal','Chaos'][G.chaos];logDirty=true}
+  setTab('log');fit();ui()}
+function showMenu(){if(net.role!=='local'){leaveNet();G=null}save();inGame=false;SND.want='title';$('lan').hidden=true;$('pass').hidden=true;$('menu').hidden=false;
+  const mem=G&&!G.client&&(G.mode!=='multi'||G.how==='hot'),has=mem||!!readSave();$('cont').hidden=!has;if(has){const o=mem?G:readSave();$('cont').textContent=`Continue your last world · ${o.mode==='ai'?'with AI':o.how==='hot'?'same PC':'singleplayer'}, day ${Math.floor(o.tick/DAY)+1}`}}
+
+// ---------- game setup for more than one god ----------
+// c = {hum: gods played by people, ai: AI gods, team: 'ffa' | 'coop' (people vs AI) | '2v2'}. People sit in the first seats.
+const CFG={hot:{hum:2,ai:0,team:'ffa'},lan:{hum:2,ai:0,team:'ffa'}};
+function teamsOf(c){const n=c.hum+c.ai;return Array.from({length:n},(_,i)=>c.team==='coop'?(i<c.hum?0:1):c.team==='2v2'&&n===4?(i<2?0:1):i)}
+const sizeOf=c=>c.hum+c.ai>2?'large':'medium';
+function cfgText(c,k){const ppl=k==='hot'?`${c.hum} gods at this PC`:`${c.hum} players`;
+  return `${ppl}${c.ai?` and ${c.ai} AI god${c.ai>1?'s':''}`:''}, ${c.team==='coop'?'all of you on one team against the AI':c.team==='2v2'?'two teams of two':'everyone for themselves'}.`}
+function cfgUI(k){const c=CFG[k];if(c.hum+c.ai>4)c.ai=4-c.hum;
+  const okT={ffa:true,coop:c.ai>0,'2v2':c.hum+c.ai===4};if(!okT[c.team])c.team='ffa';
+  $(k+'Hum').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===c.hum));
+  $(k+'Ai').querySelectorAll('button').forEach(b=>{b.disabled=c.hum+ +b.dataset.v>4;b.classList.toggle('on',+b.dataset.v===c.ai)});
+  $(k+'Team').querySelectorAll('button').forEach(b=>{b.disabled=!okT[b.dataset.v];b.classList.toggle('on',b.dataset.v===c.team)});
+  $(k+'Note').textContent=cfgText(c,k)+(k==='hot'?' At normal speed one day takes a minute.':' Seats nobody takes get AI gods.')}
+for(const k of['hot','lan'])for(const[f,id]of[['hum','Hum'],['ai','Ai'],['team','Team']])
+  $(k+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;CFG[k][f]=f==='team'?b.dataset.v:+b.dataset.v;cfgUI(k)});
+cfgUI('hot');cfgUI('lan');
+
+// ---------- same PC (hotseat) ----------
+let hotTurn=1;segment('hotTurn',v=>hotTurn=+v);
+$('hotGo').addEventListener('click',()=>{const c={...CFG.hot},n=c.hum+c.ai,ctl=[],pers=[];
+  for(let i=0;i<n;i++){ctl.push(i<c.hum?'me':'ai');pers.push(i<c.hum?null:weekPers())}
+  leaveNet();mySeat=0;newWorld({mode:'multi',size:sizeOf(c),ctl,teams:teamsOf(c),lvl:'smart',names:[myName()],pers});
+  Object.assign(G,{how:'hot',seat:0,turnLen:Math.round(hotTurn*DAY)});G.turnEnd=G.tick+G.turnLen;
+  G.tribes.forEach(T=>addLog(T.ctl==='ai'?`An AI god rules the ${T.name}.`:`A god at this computer rules the ${T.name}.`,T.ctl==='ai'?undefined:'good'));
+  save();enterGame();showPass()});
+const turnTxt=()=>({300:'half a day',600:'one day',1200:'two days'})[G.turnLen]||`${+(G.turnLen/DAY).toFixed(1)} days`;
+function showPass(){if(!G||G.how!=='hot'||G.winner!==-1)return;const T=me();paused=true;$('pause').textContent='Play';$('pause').classList.add('on');
+  $('passT').textContent=`God of the ${T.name}`;
+  $('passP').textContent=G.tribes.filter(o=>o.ctl==='me'&&o.alive).length>1?`Your turn. Everyone else, look away. You have ${turnTxt()}.`:'Your turn. You are the last god at this computer.';
+  $('pass').hidden=false;ui()}
+$('passGo').addEventListener('click',()=>{$('pass').hidden=true;paused=false;$('pause').textContent='Pause';$('pause').classList.remove('on');ui()});
+function nextTurn(){if(!G||G.how!=='hot')return false;const n=G.tribes.length;let j=-1;
+  for(let k=1;k<=n;k++){const c=(mySeat+k)%n,T=G.tribes[c];if(T.ctl==='me'&&T.alive){j=c;break}}
+  G.turnEnd=G.tick+G.turnLen;if(j<0||j===mySeat)return false;
+  mySeat=G.seat=j;sel=null;aim=false;tgtSig='';lawSig='';logDirty=true;dirty=true;save();showPass();return true}
+function hotCheck(){if(!G||G.how!=='hot'||G.winner!==-1)return false;if(G.tick>=G.turnEnd||!me().alive)return nextTurn();return false}
+$('endTurn').addEventListener('click',()=>{if(G&&G.how==='hot'&&$('pass').hidden&&!nextTurn())banner('Nobody else is left to take a turn.')});
+
+// ---------- online / LAN: WebRTC between the players, no game server ----------
+// The host's browser runs the world; guests see snapshots and send their commands.
+// Two ways to link a guest: by hand (host makes an invite code, guest answers with a reply code), or
+// random matchmaking, where the same codes are swapped automatically through public MQTT brokers.
+// Public STUN servers only tell each browser its own public address so it can go into the code; game data
+// goes straight between the players. There is no TURN relay, so a few strict networks cannot connect.
+// Without internet the STUN lookup simply fails and LAN still works.
+const RTC={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+function freshNet(){return{role:'local',cfg:null,slots:[],pc:null,ch:null,hostGone:false,timers:[],stimers:[],mapT:0,mq:null}}
+let net=freshNet();
+function leaveNet(){const o=net;net=freshNet();o.timers.forEach(clearInterval);o.stimers.forEach(clearInterval);if(o.mq)o.mq.close();
+  for(const s of o.slots)if(s)try{s.pc.close()}catch(e){}if(o.pc)try{o.pc.close()}catch(e){}}
+const b64e=u=>{let t='';for(let i=0;i<u.length;i+=4096)t+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const zpipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(st)).arrayBuffer());
+// Browsers hide local addresses behind random .local names. If those names do not resolve on this network,
+// the player can type their real LAN address and it replaces the .local names in the code. One side is enough.
+const IPKEY='godbox-lanip',lanIP=()=>{const v=$('lanIP').value.trim();try{localStorage.setItem(IPKEY,v)}catch(e){}return /^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>+n<256)?v:''};
+{let v='';try{v=localStorage.getItem(IPKEY)||''}catch(e){}$('lanIP').value=v}
+async function packCode(d){const ip=net.role==='seek'||net.mq?'':lanIP(),sdp=ip?d.sdp.replace(/[0-9a-f-]{36}\.local/gi,ip):d.sdp;let u=new TextEncoder().encode(JSON.stringify({t:d.type,s:sdp})),z='0';
+  if(window.CompressionStream)try{u=await zpipe(u,new CompressionStream('deflate-raw'));z='1'}catch(e){}return 'GBX'+z+b64e(u)}
+async function unpackCode(code){const m=/^GBX([01])([A-Za-z0-9_-]+)$/.exec(String(code).replace(/\s+/g,''));if(!m)throw new Error('bad code');
+  let u=b64d(m[2]);if(m[1]==='1')u=await zpipe(u,new DecompressionStream('deflate-raw'));
+  const o=JSON.parse(new TextDecoder().decode(u));if((o.t!=='offer'&&o.t!=='answer')||typeof o.s!=='string')throw new Error('bad code');return{type:o.t,sdp:o.s}}
+function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,3000);
+  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
+function lanSend(ch,o){try{if(ch&&ch.readyState==='open'&&ch.bufferedAmount<4e6)ch.send(typeof o==='string'?o:JSON.stringify(o))}catch(e){}}
+function lanMsg(t){$('lanMsg').textContent=t}
+const sst=(i,t)=>{const e=$('sst'+i);if(e)e.textContent=t};
+function copyCode(b){const t=$(b.dataset.copy);if(!t||!t.value)return;t.select();b.dataset.l=b.dataset.l||b.textContent;
+  const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=b.dataset.l,1500)},old=()=>{try{document.execCommand('copy');done()}catch(e){}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(done,old);else old()}
+function lanScreen(kind,title){$('menu').hidden=true;$('lan').hidden=false;$('lanHost').hidden=kind!=='host';$('lanJoin').hidden=kind!=='join';$('lanSeek').hidden=kind!=='seek';
+  $('lanIPBox').hidden=kind==='seek';$('lanT').textContent=title}
+function openLan(host){leaveNet();net.role=host?'lobbyHost':'lobbyGuest';const c=net.cfg={...CFG.lan};
+  if(!host){lanScreen('join',`Join a game · the ${myName()}`);$('jOffer').value='';$('jAns').value='';$('jAnsBox').hidden=true;lanMsg('Ask the host for an invite code and paste it below.');return}
+  const tm=teamsOf(c);net.slots=Array(c.hum).fill(null);lanScreen('host',`Hosting · the ${myName()}`);
+  lanMsg(`${cfgText(c,'lan')} For each other player: make an invite code and send it to them (chat, email, USB stick, anything). They send back a reply code, and you paste it here.`);
+  $('slots').innerHTML=Array.from({length:c.hum-1},(_,k)=>{const i=k+1;return `<div class="slot"><div class="gn"><span class="dot" style="background:${tribeCol(TRIBES[i])}"></span>Seat ${i+1}${tm[i]===tm[0]?' · your team':''} <span class="dim" id="sst${i}">empty, an AI god plays here</span></div>
+    <div class="row" style="margin-top:6px"><button data-act="inv" data-i="${i}">Make invite code</button></div>
+    <div id="sbox${i}" hidden><textarea id="soff${i}" rows="3" readonly aria-label="Invite code for seat ${i+1}"></textarea><div class="row" style="margin-top:6px"><button class="ghost" data-copy="soff${i}">Copy invite code</button></div>
+    <textarea id="sans${i}" rows="3" placeholder="Paste their reply code here" aria-label="Reply code for seat ${i+1}"></textarea><div class="row" style="margin-top:6px"><button class="bless" data-act="ans" data-i="${i}">Connect</button></div></div></div>`}).join('');
+  lanStartUI()}
+function lanStartUI(){if(!net.cfg)return;const k=net.slots.filter(s=>s&&s.open).length;$('lanStart').textContent=k?`Start with ${k} other player${k>1?'s':''}${k<net.cfg.hum-1||net.cfg.ai?', AI fills the rest':''}`:'Start (AI fills empty seats)'}
+$('lanHostB').addEventListener('click',()=>openLan(true));$('lanJoinB').addEventListener('click',()=>openLan(false));$('lanBack').addEventListener('click',showMenu);
+$('lan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.copy)copyCode(b);else if(b.dataset.act==='inv')makeInvite(+b.dataset.i);else if(b.dataset.act==='ans')acceptReply(+b.dataset.i)});
+function dropSlot(i){const s=net.slots[i];if(!s)return;net.slots[i]=null;try{s.pc.close()}catch(e){}}
+async function hostOffer(i){dropSlot(i);let pc;try{pc=new RTCPeerConnection(RTC)}catch(e){return null}
+  const s={pc,ch:pc.createDataChannel('gbx',{ordered:true}),name:'',open:false};net.slots[i]=s;hostWire(i,s);
+  await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);return net.slots[i]===s?pc.localDescription:null}
+async function makeInvite(i){if(net.role!=='lobbyHost')return;lanStartUI();sst(i,'making a code…');
+  try{const d=await hostOffer(i);if(!d){sst(i,'this browser cannot play with other computers');return}
+    $('soff'+i).value=await packCode(d);$('sans'+i).value='';$('sbox'+i).hidden=false;sst(i,'waiting for their reply code')}
+  catch(e){sst(i,'could not make a code, try again')}}
+async function acceptReply(i){const s=net.slots[i];if(!s||net.role!=='lobbyHost')return;
+  if(s.pc.signalingState!=='have-local-offer'){sst(i,'this invite was already used, make a new one');return}
+  try{const d=await unpackCode($('sans'+i).value);if(d.type!=='answer')throw 0;await s.pc.setRemoteDescription(d);sst(i,'connecting…')}
+  catch(e){sst(i,'that reply code does not work, copy all of it and try again')}}
+function hostWire(i,s){const pc=s.pc,ch=s.ch,mine=()=>net.slots[i]===s;
+  pc.addEventListener('connectionstatechange',()=>{if(mine()&&pc.connectionState==='failed'&&net.role==='lobbyHost')sst(i,'could not connect. Make a new invite code and try again. Some phone, school and office networks block this.')});
+  ch.onopen=()=>{if(!mine())return;s.open=true;sst(i,'connected');lanStartUI()};
+  ch.onmessage=e=>{if(!mine()||typeof e.data!=='string'||e.data.length>4000)return;let m;try{m=JSON.parse(e.data)}catch(er){return}if(!m||typeof m!=='object')return;
+    if(m.t==='hi'){s.name=cleanName(m.nm);sst(i,`connected: the ${s.name||'nameless'}`)}
+    else if(m.t==='cmd'&&net.role==='host'&&G&&G.tribes[i]&&G.tribes[i].ctl==='remote'){const a=cleanCmd(m.a);if(a)godAct(i,a)}};
+  ch.onclose=()=>{if(!mine())return;s.open=false;
+    if(net.role==='host'&&G&&G.tribes[i]&&G.tribes[i].ctl==='remote'){const T=G.tribes[i];T.ctl='ai';T.lvl='smart';T.pers=T.pers||weekPers();
+      addLog(`The god of the ${T.name} left. An AI god takes over.`,'bad');banner(`The god of the ${T.name} left`)}
+    else if(net.role==='lobbyHost'){sst(i,'disconnected, make a new invite code');lanStartUI()}}}
+$('lanStart').addEventListener('click',startLanGame);
+function startLanGame(){if(net.role!=='lobbyHost')return;const c=net.cfg,n=c.hum+c.ai,ctl=[],nm=[myName()],pers=[];
+  for(let i=0;i<n;i++){const s=net.slots[i],on=i>0&&i<c.hum&&s&&s.open;ctl.push(i===0?'me':on?'remote':'ai');if(i>0)nm.push(on&&s.name&&!nm.includes(s.name)?s.name:'');pers.push(i===0||on?null:weekPers())}
+  for(let i=1;i<net.slots.length;i++)if(ctl[i]!=='remote')dropSlot(i);
+  if(net.mq){net.mq.close();net.mq=null}net.stimers.forEach(clearInterval);net.stimers=[];
+  net.role='host';mySeat=0;newWorld({mode:'multi',size:sizeOf(c),ctl,teams:teamsOf(c),lvl:'smart',names:nm,pers});G.how='lan';
+  G.tribes.forEach(T=>addLog(T.ctl==='remote'?`A god on another computer rules the ${T.name}.`:T.ctl==='ai'?`An AI god rules the ${T.name}.`:`You rule the ${T.name}.`,T.ctl==='remote'?'good':undefined));
+  enterGame();net.slots.forEach((s,i)=>{if(s&&s.open)lanSend(s.ch,{t:'start',seat:i})});
+  net.mapT=0;broadcast();net.timers.push(setInterval(broadcast,500))}
+function broadcast(){if(net.role!=='host'||!G)return;const live=net.slots.filter(s=>s&&s.open);if(!live.length)return;
+  if(Date.now()-net.mapT>2500){net.mapT=Date.now();const mm=JSON.stringify({t:'s',k:'m',d:viewM()});live.forEach(s=>lanSend(s.ch,mm))}
+  const em=JSON.stringify({t:'s',k:'e',d:viewE()});live.forEach(s=>lanSend(s.ch,em))}
+function guestPC(){if(net.pc)try{net.pc.close()}catch(e){}const pc=new RTCPeerConnection(RTC);net.pc=pc;net.ch=null;const mine=()=>net.pc===pc;
+  pc.ondatachannel=e=>{if(!mine())return;const ch=e.channel;net.ch=ch;
+    ch.onopen=()=>{if(!mine())return;lanSend(ch,{t:'hi',nm:myName()});lanMsg('Connected! Waiting for the host to start the game.')};
+    ch.onmessage=ev=>{if(!mine()||typeof ev.data!=='string')return;let m;try{m=JSON.parse(ev.data)}catch(er){return}if(!m||typeof m!=='object')return;
+      if(m.t==='start'&&net.role==='lobbyGuest'&&Number.isInteger(m.seat)&&m.seat>0&&m.seat<4){
+        if(net.mq){net.mq.close();net.mq=null}net.stimers.forEach(clearInterval);net.stimers=[];
+        net.role='client';mySeat=m.seat;G=null;enterGame();banner('Waiting for the world…')}
+      else if(m.t==='s'&&net.role==='client'&&(m.k==='e'||m.k==='m'))try{applyView(m.k,m.d)}catch(er){}};
+    ch.onclose=()=>{if(!mine())return;if(net.role==='client'){net.hostGone=true;ui()}
+      else if(net.role==='lobbyGuest'){if(net.mq)seekBack('The other god left. Looking again…');else lanMsg('The host closed the connection. Ask for a new invite code.')}}};
+  pc.addEventListener('connectionstatechange',()=>{if(!mine()||pc.connectionState!=='failed'||net.role!=='lobbyGuest')return;
+    if(net.mq)seekBack('Could not connect to that god. Looking again…');else lanMsg('Could not connect. Ask for a new invite code and try again. Some phone, school and office networks block this.')});
+  return pc}
+async function guestAnswer(d){const pc=guestPC();await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);return net.pc===pc?pc.localDescription:null}
+$('jMake').addEventListener('click',makeReply);
+async function makeReply(){if(net.role!=='lobbyGuest')return;let d;
+  try{d=await unpackCode($('jOffer').value);if(d.type!=='offer')throw 0}catch(e){lanMsg('That invite code does not work. Copy all of it and try again.');return}
+  try{const a=await guestAnswer(d);if(!a)return;$('jAns').value=await packCode(a);$('jAnsBox').hidden=false;lanMsg('Send this reply code to the host, then wait here.')}
+  catch(e){lanMsg('Something went wrong. Ask the host for a new invite code.')}}
+function sendCmd(a){if(!net.ch||net.ch.readyState!=='open'){banner('Lost the connection to the host');return}lanSend(net.ch,{t:'cmd',a});banner('Sent to the sky…')}
+
+// ---------- random opponents: matchmaking through public MQTT brokers ----------
+// Everyone looking for the same setup says "I'm here" on a shared topic every 1.5 s. The one who has waited
+// longest hosts: it sends each picked god an invite code on that god's own topic and gets a reply code back.
+// The codes are encrypted for that one god (ECDH P-256 + AES-GCM), so people reading the public broker
+// cannot see anyone's IP address. Once the game starts the brokers are no longer used.
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],MQP='godbox-gbx/v1/';
+function mqttClient(onMsg){const subs=new Set(),socks=[],enc=new TextEncoder(),dec=new TextDecoder();let closed=false;
+  const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
+  const pkt=(h,body)=>{const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;len.push(d)}while(n>0);return new Uint8Array([h,...len,...body])};
+  const sub=(S,t)=>{try{S.ws.send(pkt(0x82,[S.pid>>8,S.pid&255,...str(t),0]))}catch(e){}S.pid=S.pid%65535+1};
+  function open(url){if(closed)return;let ws;try{ws=new WebSocket(url,'mqtt')}catch(e){return}ws.binaryType='arraybuffer';const S={ws,ok:false,buf:new Uint8Array(0),pid:1};socks.push(S);
+    ws.onopen=()=>{try{ws.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('gbx'+Math.random().toString(36).slice(2,12))]))}catch(e){}};
+    ws.onmessage=e=>{let b=new Uint8Array(e.data);if(S.buf.length){const c=new Uint8Array(S.buf.length+b.length);c.set(S.buf);c.set(b,S.buf.length);b=c}
+      let p=0;for(;;){if(p>=b.length)break;let m=1,len=0,q=p+1,d,ok=true;do{if(q>=b.length){ok=false;break}d=b[q++];len+=(d&127)*m;m*=128}while(d&128);
+        if(!ok||q+len>b.length)break;const h=b[p],body=b.subarray(q,q+len);p=q+len;
+        if(h>>4===2){S.ok=true;for(const t of subs)sub(S,t)}
+        else if(h>>4===3){const tl=(body[0]<<8)|body[1],topic=dec.decode(body.subarray(2,2+tl)),qos=(h>>1)&3;
+          let o=null;try{o=JSON.parse(dec.decode(body.subarray(2+tl+(qos?2:0))))}catch(er){}if(o)onMsg(topic,o)}}
+      S.buf=b.slice(p)};
+    ws.onclose=()=>{S.ok=false;const i=socks.indexOf(S);if(i>=0)socks.splice(i,1);if(!closed)setTimeout(()=>open(url),4000)};ws.onerror=()=>{}}
+  const ping=setInterval(()=>socks.forEach(S=>{if(S.ok)try{S.ws.send(new Uint8Array([0xC0,0]))}catch(e){}}),25000);
+  BROKERS.forEach(open);
+  return{sub(t){subs.add(t);socks.forEach(S=>{if(S.ok)sub(S,t)})},
+    pub(t,o){const p=pkt(0x30,[...str(t),...enc.encode(JSON.stringify(o))]);socks.forEach(S=>{if(S.ok)try{S.ws.send(p)}catch(e){}})},
+    up:()=>socks.some(S=>S.ok),
+    close(){closed=true;clearInterval(ping);socks.forEach(S=>{try{S.ws.send(new Uint8Array([0xE0,0]));S.ws.close()}catch(e){}})}}}
+const rid=()=>b64e(crypto.getRandomValues(new Uint8Array(9))),hexId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
+async function seal(pk,text){const k=await sharedKey(pk),iv=crypto.getRandomValues(new Uint8Array(12));
+  return{iv:b64e(iv),c:b64e(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(text))))}}
+async function unseal(pk,box){if(!box||typeof box.iv!=='string'||typeof box.c!=='string'||box.c.length>20000)throw new Error('bad box');const k=await sharedKey(pk);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(box.iv)},k,b64d(box.c)))}
+async function sharedKey(pk){if(typeof pk!=='string'||pk.length>200)throw new Error('bad key');net.keys=net.keys||new Map();if(net.keys.has(pk))return net.keys.get(pk);
+  const pub=await crypto.subtle.importKey('raw',b64d(pk),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const k=await crypto.subtle.deriveKey({name:'ECDH',public:pub},net.kp.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);net.keys.set(pk,k);return k}
+$('lanSeekB').addEventListener('click',seekStart);
+async function seekStart(){leaveNet();const c=net.cfg={...CFG.lan};lanScreen('seek',`Random opponents · the ${myName()}`);$('seekList').innerHTML='';
+  if(!window.crypto||!crypto.subtle||!window.RTCPeerConnection||!window.WebSocket){lanMsg('This browser cannot do random matchmaking. Try a recent Firefox or Chrome.');return}
+  net.role='seek';const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);if(net.role!=='seek'||net.cfg!==c)return;
+  Object.assign(net,{kp,pk:b64e(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey))),id:hexId(),t:Date.now(),peers:new Map(),seen:new Set(),
+    lobby:`${MQP}lobby/${c.hum}-${c.ai}-${c.team}`});
+  lanMsg(`${cfgText(c,'lan')} Connecting to the matchmaking relays…`);
+  net.mq=mqttClient(onMq);net.mq.sub(net.lobby);net.mq.sub(MQP+'to/'+net.id);
+  net.stimers.push(setInterval(seekTick,1500));seekTick()}
+function seekBack(msg){for(let i=1;i<net.slots.length;i++)dropSlot(i);net.slots=[];net.seekG=null;if(net.pc)try{net.pc.close()}catch(e){}net.pc=null;net.ch=null;
+  net.role='seek';if(msg)lanMsg(msg)}
+function onMq(topic,m){if(!net.mq||!m||typeof m!=='object'||m.from===net.id||typeof m.from!=='string'||!/^[0-9a-f]{16}$/.test(m.from))return;
+  if(typeof m.mid==='string'){if(net.seen.has(m.mid))return;if(net.seen.size>800)net.seen.clear();net.seen.add(m.mid)}
+  if(topic===net.lobby&&m.ty==='here')net.peers.set(m.from,{id:m.from,nm:cleanName(m.nm),t:+m.t||0,st:m.st==='wait'?'wait':'busy',pk:String(m.pk||''),seen:Date.now()});
+  else if(topic===MQP+'to/'+net.id){if(m.ty==='offer')seekGotOffer(m);else if(m.ty==='answer')seekGotAnswer(m);else if(m.ty==='no')seekGotNo(m)}}
+function seekTick(){if(!net.mq)return;const now=Date.now(),c=net.cfg;
+  net.mq.pub(net.lobby,{mid:rid(),from:net.id,ty:'here',nm:myName(),t:net.t,st:net.role==='seek'?'wait':'busy',pk:net.pk});
+  for(const[id,p]of net.peers)if(now-p.seen>6000)net.peers.delete(id);
+  if(net.role==='lobbyGuest'&&now-net.guestT>25000&&!(net.ch&&net.ch.readyState==='open'))seekBack('That god did not answer. Looking again…');
+  if(net.role==='lobbyHost'&&net.seekG){const open=net.slots.filter(s=>s&&s.open).length;
+    if(open===net.seekG.length)return startLanGame();if(now-net.seekT>20000){if(open)return startLanGame();seekBack('Nobody answered. Looking again…')}}
+  const wait=[{id:net.id,t:net.t,nm:myName()},...[...net.peers.values()].filter(p=>p.st==='wait')].sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+  $('seekList').innerHTML=wait.slice(0,8).map((p,i)=>`<span class="pl"><span class="dot" style="background:${tribeCol(TRIBES[i%4])}"></span>${esc(p.nm||'a god')}${p.id===net.id?' (you)':''}</span>`).join('');
+  if(net.role!=='seek')return;
+  const need=c.hum-1,others=wait.length-1;
+  lanMsg(!net.mq.up()?'Connecting to the matchmaking relays…':`${cfgText(c,'lan')} Looking for ${need} other player${need>1?'s':''}, ${others||'nobody'} waiting right now. You can leave this open.`);
+  if(wait.length>=c.hum&&wait[0].id===net.id)seekHost(wait.slice(1,c.hum))}
+async function seekHost(guests){net.role='lobbyHost';net.slots=Array(net.cfg.hum).fill(null);net.seekG=guests.map(g=>g.id);net.seekT=Date.now();
+  lanMsg(`Found ${guests.map(g=>`the ${g.nm||'nameless'}`).join(' and ')}. Connecting…`);
+  guests.forEach(async(g,k)=>{const i=k+1;try{const d=await hostOffer(i);if(!d||net.role!=='lobbyHost'||!net.mq)return;const s=net.slots[i];s.peer=g.id;s.pk=g.pk;
+    net.mq.pub(MQP+'to/'+g.id,{mid:rid(),from:net.id,ty:'offer',pk:net.pk,nm:myName(),box:await seal(g.pk,await packCode(d))})}catch(e){dropSlot(i)}})}
+async function seekGotOffer(m){const no=()=>net.mq&&net.mq.pub(MQP+'to/'+m.from,{mid:rid(),from:net.id,ty:'no'});
+  if(net.role!=='seek')return no();net.role='lobbyGuest';net.guestT=Date.now();
+  try{const d=await unpackCode(await unseal(m.pk,m.box));if(d.type!=='offer')throw 0;const a=await guestAnswer(d);if(!a||net.role!=='lobbyGuest'||!net.mq)return;
+    net.mq.pub(MQP+'to/'+m.from,{mid:rid(),from:net.id,ty:'answer',box:await seal(m.pk,await packCode(a))});lanMsg(`Found the ${cleanName(m.nm)||'nameless'}. Connecting…`)}
+  catch(e){if(net.role==='lobbyGuest')seekBack();no()}}
+async function seekGotAnswer(m){if(net.role!=='lobbyHost')return;const i=net.slots.findIndex(s=>s&&s.peer===m.from);if(i<1)return;const s=net.slots[i];
+  try{if(s.pc.signalingState!=='have-local-offer')return;const d=await unpackCode(await unseal(s.pk,m.box));if(d.type!=='answer')throw 0;await s.pc.setRemoteDescription(d)}catch(e){dropSlot(i)}}
+function seekGotNo(m){if(net.role!=='lobbyHost'||!net.seekG)return;const i=net.slots.findIndex(s=>s&&s.peer===m.from);if(i<1)return;dropSlot(i);
+  net.seekG=net.seekG.filter(id=>id!==m.from);if(!net.seekG.length)seekBack()}
+
+const CMDK=['speak','bless','smite','rain','law'];
+function cleanCmd(c){if(!c||typeof c!=='object'||!CMDK.includes(c.k))return null;const o={k:c.k};
+  if(c.k==='speak'){o.txt=String(c.txt||'').slice(0,160);o.tv=String(c.tv||'all').slice(0,12)}
+  if(c.k==='bless')o.id=c.id==='all'?'all':Number.isInteger(c.id)?c.id:null;
+  if(c.k==='smite'){if(Number.isInteger(c.id))o.id=c.id;else{o.x=Number(c.x);o.y=Number(c.y)}}
+  if(c.k==='law')o.key=LAWS[c.key]?c.key:null;return o}
+const asciiJSON=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+const r2=v=>Math.round(v*100)/100,SCODE={shrine:'S',hut:'H',fire:'F',tower:'T',idol:'I',temple:'W',saint:'A'},SDEC={S:'shrine',H:'hut',F:'fire',T:'tower',I:'idol',W:'temple',A:'saint'};
+function viewE(){const now=performance.now();return{t:G.tick,r:G.rain,c:G.cold,ec:G.eclipse,w:G.winner,st:[G.births,G.deaths,G.maxGen||1],
+  tr:G.tribes.map(T=>[T.name,T.hue,Math.round(T.mana),T.laws,Object.keys(T.tech).filter(k=>T.tech[k]),T.alive?1:0,T.team,T.ctl==='ai'?1:0,T.tp,T.pers]),
+  g:G.glims.map(g=>[g.id,g.name,g.tribe,r2(g.x),r2(g.y),Math.round(g.hue),g.act,g.act==SLEEP&&g.work>0?1:0,Math.round(g.hp/g.maxHp*100),Math.round(g.n[5]*100),
+    (g.brk?(g.brk.type=='berserk'?1:2):0)|(g.sick?4:0)|(isBaby(g)?8:0)|(isElder(g)?16:0)|(g.food>=1?32:0)|(g.wood>=1?64:0),
+    g.say&&now<g.say.until?g.say.txt.slice(0,60):'',g.role=='prophet'?1:g.role=='heretic'?2:0,Math.round(g.tr.faith*100),Math.round(mood(g)*100),g.fx,g.gen,Math.floor(g.age/DAY),(g.thought||'').slice(0,40),g.spyFor,g.exposed?1:0,g.guard?1:0]),
+  mb:G.mobs.map(m=>[m.id,m.kind=='wolf'?0:1,r2(m.x),r2(m.y),m.fx,Math.round(m.hp/m.max*100),m.dog?m.tame:-1,m.dog?m.name:'']),
+  eg:G.eggs.map(e=>[r2(e.x),r2(e.y),e.hatch-G.tick,e.tribe]),f:G.fires.map(i=>[i,Math.round(G.burn[i]*100)]),
+  lg:G.log.slice(0,20).map(l=>[l.d,l.txt,l.cls,l.to==null?-1:l.to])}}
+function viewM(){return{W,H,tl:Array.from(G.tile).join(''),fd:Array.from(G.food,v=>Math.min(9,Math.floor(v))).join(''),wd:Array.from(G.wood,v=>Math.min(9,Math.ceil(v))).join(''),
+  s:G.structs.map(s=>[SCODE[s.t]||'F',r2(s.x),r2(s.y),s.tribe==null?0:s.tribe,s.t=='temple'?[s.prog,s.done?1:0,Math.round(s.hp)]:s.t=='saint'?[s.name,s.martyr?1:0]:0]),bk:G.tribes.map(T=>T.book.slice(-16).map(b=>[b.y,b.d,b.txt])),hs:(G.hist||[]).slice(-150).map(h=>[h.d,h.p,h.f,h.x])}}
+function clientShell(w,h){setSize(w,h);return{v:2,mode:'multi',client:true,W:w,H:h,tick:0,tile:new Uint8Array(N),food:new Float32Array(N),wood:new Float32Array(N),burn:new Float32Array(N),
+  fires:[],structs:[],glims:[],eggs:[],mobs:[],log:[],graves:[],rain:0,cold:0,eclipse:0,chaos:1,tribes:TRIBES.map((t,i)=>mkTribe(i,i,'player')),winner:-1,births:0,deaths:0,maxGen:1,books:[]}}
+function applyView(k,o){if(!o||typeof o!=='object')return;
+  if(k==='m'){const ok=Object.values(SIZES).some(([w,h])=>w===o.W&&h===o.H);if(!ok||typeof o.tl!=='string'||o.tl.length!==o.W*o.H)return;
+    if(!G||!G.client||G.W!==o.W||G.H!==o.H){G=clientShell(o.W,o.H);renderChips()}
+    for(let i=0;i<N;i++){G.tile[i]=Math.min(5,+o.tl[i]||0);G.food[i]=+(o.fd||'')[i]||0;G.wood[i]=+(o.wd||'')[i]||0}
+    G.structs=(Array.isArray(o.s)?o.s:[]).filter(a=>Array.isArray(a)&&SDEC[a[0]]).map(a=>{const o={t:SDEC[a[0]],x:+a[1]||0,y:+a[2]||0,tribe:a[3]|0},e=Array.isArray(a[4])?a[4]:[];
+      if(o.t=='temple'){o.prog=e[0]|0;o.done=!!e[1];o.hp=+e[2]||0}if(o.t=='saint'){o.name=cleanName(e[0]);o.martyr=!!e[1]}return o});
+    G.hist=(Array.isArray(o.hs)?o.hs:[]).filter(Array.isArray).map(h=>({d:h[0]|0,p:(Array.isArray(h[1])?h[1]:[]).map(v=>v|0),f:(Array.isArray(h[2])?h[2]:[]).map(v=>v|0),x:h[3]|0}));
+    G.books=(Array.isArray(o.bk)?o.bk:[]).map(b=>(Array.isArray(b)?b:[]).filter(Array.isArray).map(v=>({y:v[0]|0,d:v[1]|0,txt:String(v[2]||'').slice(0,300)})));dirty=true;if(tab=='book')logDirty=true;return}
+  if(!G||!G.client)return;
+  const s0=season();G.tick=o.t|0;G.rain=+o.r||0;G.cold=+o.c||0;G.eclipse=+o.ec||0;G.winner=Number.isInteger(o.w)?o.w:-1;if(season()!==s0)dirty=true;
+  if(Array.isArray(o.st)){G.births=o.st[0]|0;G.deaths=o.st[1]|0;G.maxGen=o.st[2]|0}
+  if(Array.isArray(o.tr)){G.tribes=o.tr.slice(0,4).map((a,i)=>({...mkTribe(i,a[6]|0,a[7]?'ai':'player'),name:String(a[0]).slice(0,20),hue:+a[1]||0,mana:+a[2]||0,
+    laws:(Array.isArray(a[3])?a[3]:[]).filter(k=>LAWS[k]),tech:Object.fromEntries((Array.isArray(a[4])?a[4]:[]).filter(k=>TECH[k]).map(k=>[k,true])),alive:!!a[5],ai:!!a[7],tp:a[8]&&typeof a[8]=='object'?a[8]:{},pers:PERS.includes(a[9])?a[9]:null}))}
+  const old=new Map(G.glims.map(g=>[g.id,g])),now=performance.now();
+  G.glims=(Array.isArray(o.g)?o.g:[]).filter(a=>Array.isArray(a)&&a.length>=19).map(a=>{const g=old.get(a[0])||{id:a[0],rel:{},mem:[]},f=a[10]|0;
+    Object.assign(g,{name:String(a[1]).slice(0,20),tribe:a[2]|0,x:+a[3]||0,y:+a[4]||0,hue:+a[5]||0,act:a[6]|0,work:a[7]?1:0,hp:+a[8]||0,maxHp:100,n:[0,0,0,0,0,(+a[9]||0)/100],
+      brk:f&1?{type:'berserk'}:f&2?{type:'sulk'}:null,sick:f&4?1:0,baby:!!(f&8),elder:!!(f&16),food:f&32?1:0,wood:f&64?1:0,role:a[12]==1?'prophet':a[12]==2?'heretic':null,
+      tr:{faith:(+a[13]||0)/100},md:(+a[14]||0)/100,fx:a[15]===-1?-1:1,gen:a[16]|0,ageD:a[17]|0,thought:String(a[18]||'').slice(0,40),spyFor:Number.isInteger(a[19])?a[19]:-1,exposed:!!a[20],guard:!!a[21]});
+    const s=String(a[11]||'').slice(0,60);if(s&&(!g.say||g.say.txt!==s))g.say={txt:s,until:now+4200};else if(!s)g.say=null;return g});
+  G.mobs=(Array.isArray(o.mb)?o.mb:[]).filter(Array.isArray).map(a=>({id:a[0],kind:a[1]?'hollow':'wolf',x:+a[2]||0,y:+a[3]||0,fx:a[4]===-1?-1:1,hp:+a[5]||0,max:100,tame:Number.isInteger(a[6])&&a[6]>=0?a[6]:-1,dog:Number.isInteger(a[6])&&a[6]>=0,name:cleanName(a[7])}));
+  G.eggs=(Array.isArray(o.eg)?o.eg:[]).filter(Array.isArray).map(a=>({x:+a[0]||0,y:+a[1]||0,hatch:G.tick+(a[2]|0),tribe:a[3]|0}));
+  for(const i of G.fires)G.burn[i]=0;G.fires=[];for(const a of(Array.isArray(o.f)?o.f:[])){const i=a[0]|0;if(i>=0&&i<N){G.fires.push(i);G.burn[i]=(+a[1]||0)/100}}
+  const lg=(Array.isArray(o.lg)?o.lg:[]).filter(Array.isArray).map(a=>({d:a[0]|0,txt:String(a[1]||'').slice(0,300),cls:String(a[2]||'').replace(/[^a-z-]/g,''),to:Number.isInteger(a[3])?a[3]:-1}));
+  if(!G.log.length||!lg.length||lg[0].txt!==G.log[0].txt||lg.length!==G.log.length){G.log=lg;logDirty=true}}
+
+
+// ---------- start ----------
+setInterval(()=>{if(inGame&&!paused&&G&&!G.client&&net.role!=='client')for(let i=0;i<speed;i++){step();if(hotCheck())break}},100);
+setInterval(ui,700);setInterval(save,5000);requestAnimationFrame(draw);
+if(/^#test/.test(location.hash)){const t0=Date.now(),mode=location.hash.slice(5)||'ai';
+  startLocal(mode==='single'?{mode:'single',size:'medium',ctl:['me'],names:['Testfolk']}:{mode:'ai',size:'large',lvl:mode==='dumb'?'dumb':'wise',ctl:['me','ai','ai','ai'],names:['Testfolk'],pers:[null,'vengeful','merciful','trickster']});
+  godSpeak('everyone build huts','all',0);godSpeak('how are you?','all',0);godAct(0,{k:'law',key:'pray'});
+  for(let i=0;i<30000;i++){step();if(i==5000&&G.glims[1])godSpeak(`${G.glims[0].name} attack ${G.glims[1].name}`,'all',0);if(i==6000&&G.glims[0]){G.tribes[0].mana=100;godAct(0,{k:'smite',id:G.glims[0].id})}if(i==7000){G.tribes[0].mana=100;godAct(0,{k:'bless',id:'all'})}if(i==8000)godSpeak('attack the enemy','all',0)}
+  const e=viewE(),m=viewM(),es=asciiJSON(e).length,ms=asciiJSON(m).length;
+  console.log("TEST"+JSON.stringify({ms:Date.now()-t0,day:dayNum(),pop:G.glims.length,tribes:G.tribes.map(T=>({n:T.name,pop:popOf(T.i),alive:T.alive,mana:Math.round(T.mana),laws:T.laws,tech:Object.keys(T.tech),tp:T.tp,book:T.book.length})),
+    winner:G.winner,births:G.births,deaths:G.deaths,gen:G.maxGen,structs:G.structs.map(s=>s.t).join(','),temples:G.structs.filter(s=>s.t=='temple').map(s=>s.tribe+':'+s.prog+(s.done?'done':'')),saints:G.structs.filter(s=>s.t=='saint').map(s=>s.name+(s.martyr?'(m)':'')),spies:G.glims.filter(g=>g.spyFor>=0).map(g=>g.name+'>'+g.spyFor+(g.exposed?'!':'')),
+    spylogs:G.log.filter(l=>/sp(y|ies)|traitor|stole|caught/i.test(l.txt)).length,keylog:G.log.filter(l=>/sp(y|ies)|traitor|martyr|temple|turned|stole|caught/i.test(l.txt)).slice(0,12).map(l=>l.txt),roles:G.glims.filter(g=>g.role).map(g=>g.name+':'+g.role),eBytes:es,mBytes:ms,
+    stat:ACTS.map((a,i)=>a+':'+STAT.s[i]+'/f'+STAT.f[i]+'/t'+STAT.to[i]).join(' '),book0:G.tribes[0].book.slice(-6).map(b=>b.txt),log:G.log.slice(0,15).map(l=>l.txt)}));
+  if(true){const host=G;net.role='client';G=null;applyView('m',JSON.parse(asciiJSON(m)));applyView('e',JSON.parse(asciiJSON(e)));inGame=true;tab='book';ui();
+    console.log('NETTEST'+JSON.stringify({pop:G.glims.length,structs:G.structs.length,tribes:G.tribes.map(t=>t.name+t.mana),books:G.books.map(b=>b.length),log:G.log.length}));tab='log'}}
+else if(/^#bench/.test(location.hash)){const[,m,sz,n,days]=location.hash.split('-'),res=[];STAT.c={};const t0=Date.now();
+  for(let r=0;r<(+n||8);r++){const k={small:1,medium:2,large:3}[sz];
+    startLocal(m==='single'?{mode:'single',size:sz,ctl:['me'],names:['Bench']}:{mode:'ai',size:sz,lvl:m==='wise'?'wise':'smart',ctl:['me',...Array(k).fill('ai')],names:['Bench'],pers:[null,'vengeful','merciful','trickster']});
+    let end=-1,minPop=99;const D=+days||150;for(let t=0;t<DAY*D;t++){step();if(t%300==0){const p=popOf(0);minPop=Math.min(minPop,p);if(!p){end=dayNum();break}}}
+    res.push([end,popOf(0),minPop,G.tribes.filter(T=>T.alive).length,G.deaths])}
+  console.log('BENCH'+JSON.stringify({ms:Date.now()-t0,res,causes:STAT.c}))}
+else showMenu();
+}
+</script></body></html>
