@@ -4,6 +4,8 @@ A small god game in browser. You are a god of little round creatures called glim
 
 Everything is in one file `Godbox.html`.
 
+## This project is AI-assisted. No sane human would ever write something like this by hadn :)
+
 ## how to run?
 
 Open `Godbox.html` in Firefox or Chrome. thats it, no install.
